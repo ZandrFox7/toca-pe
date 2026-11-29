@@ -1,0 +1,25 @@
+/* =========================================================
+   PRIVACIDAD toca.pe: texto legal
+   ========================================================= */
+.legal { padding: 80px 0 96px; background: #fff; }
+.legal-caja { max-width: 820px; }
+.legal-fecha {
+  display: inline-block;
+  margin: 0 0 28px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--tp-naranja-suave);
+  color: var(--tp-naranja-oscuro);
+  font: 600 14px/1.2 var(--tp-fuente-titulos);
+}
+.legal h2 {
+  margin: 34px 0 10px;
+  font: 700 24px/1.25 var(--tp-fuente-titulos);
+  color: var(--tp-oscuro);
+}
+.legal p, .legal li { color: var(--tp-gris); font-size: 16px; line-height: 1.75; }
+.legal p { margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 20px; }
+.legal li::marker { color: var(--tp-naranja); }
+.legal a { color: var(--tp-naranja); }
+@media (max-width: 767.98px) { .legal { padding: 48px 0 64px; } }

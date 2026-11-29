@@ -1,0 +1,33 @@
+/* =========================================================
+   CONFIGURACIÓN DE toca.pe
+   Cambia tus datos SOLO AQUÍ y se actualizan en TODAS las páginas:
+   menú, botones, footer, contacto, formulario y datos para Google.
+   ========================================================= */
+const CONFIG = {
+  empresa: 'toca.pe',
+  dominio: 'https://toca.pe',
+
+  /* WhatsApp: código de país + número, solo dígitos (Perú = 51) */
+  whatsapp: '51978999116',
+  whatsappMensaje: 'Hola, quisiera cotizar una página web.',
+
+  /* Teléfono para llamadas (como quieres que se vea) */
+  telefono: '+51 987 999 116',
+
+  /* Correo que se muestra en la web */
+  correo: 'hola@toca.pe',
+
+  /* Correo donde llegan los mensajes del formulario de contacto */
+  correoFormulario: 'hola@toca.pe',
+
+  horario: 'Lun a Sáb: 9:00 a. m. – 7:00 p. m.',
+  direccion: 'Lima, Perú',
+
+  /* Redes sociales: pega el enlace completo. Si dejas una vacía, se oculta */
+  redes: {
+    instagram: 'https://www.instagram.com/',
+    facebook: 'https://www.facebook.com/',
+    tiktok: 'https://www.tiktok.com/',
+    linkedin: 'https://www.linkedin.com/'
+  }
+};
