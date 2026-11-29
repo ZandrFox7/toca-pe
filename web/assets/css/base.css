@@ -1,0 +1,257 @@
+/* =========================================================
+   BASE toca.pe: se carga primero en todas las páginas.
+   Paleta, reset y piezas comunes (botones, títulos, animación).
+   ========================================================= */
+:root {
+  --tp-naranja: #FF8A1F;
+  --tp-naranja-oscuro: #E8740A;
+  --tp-naranja-suave: #FFF1E6;
+  --tp-oscuro: #1C2533;
+  --tp-oscuro-2: #151C27;
+  --tp-gris: #6B7280;
+  --tp-fondo: #FFFFFF;
+  --tp-fondo-claro: #F7F8FA;
+  --tp-linea: #E5E7EB;
+  --tp-fuente-titulos: "Rajdhani", "Arial Narrow", sans-serif;
+  --tp-fuente-texto: "Hind", system-ui, sans-serif;
+  --tp-radio: 6px;
+  --tp-sombra: 0 14px 40px rgba(28, 37, 51, .08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Con el scroll suave de sitio.js activo, el navegador no debe suavizar por su cuenta */
+html.scroll-suave { scroll-behavior: auto; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tp-fondo);
+  color: var(--tp-oscuro);
+  font-family: var(--tp-fuente-texto);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { max-width: 100%; }
+img { height: auto; display: block; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Botones comunes */
+.btn-principal,
+.btn-borde {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 28px;
+  border-radius: var(--tp-radio);
+  font: 700 17px/1 var(--tp-fuente-titulos);
+  letter-spacing: .02em;
+  text-decoration: none;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.btn-principal { background: var(--tp-naranja); color: #fff; }
+.btn-principal:hover { background: var(--tp-naranja-oscuro); transform: translateY(-2px); }
+.btn-borde { border: 2px solid rgba(255, 255, 255, .35); color: #fff; }
+.btn-borde:hover { border-color: #fff; background: rgba(255, 255, 255, .08); }
+.btn-principal:focus-visible,
+.btn-borde:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Aparece al bajar (solo si hay JS; sin JS todo se ve normal) */
+.js .revelar {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.js .revelar.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .revelar { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Cargador de página ----------
+   Solo aparece con JavaScript activo; sitio.js lo oculta al terminar de cargar. */
+.cargador { display: none; }
+.js .cargador {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: var(--tp-fondo);
+  transition: opacity .5s ease, visibility .5s ease;
+}
+.cargador-centro { display: grid; justify-items: center; gap: 22px; }
+.cargador-logo {
+  width: 168px; height: auto;
+  animation: cargador-entra .6s ease both;
+}
+.cargador-barra {
+  position: relative; display: block; overflow: hidden;
+  width: 140px; height: 3px; border-radius: 3px;
+  background: var(--tp-linea);
+}
+.cargador-barra i {
+  position: absolute; inset: 0 auto 0 0; width: 40%;
+  border-radius: inherit; background: var(--tp-naranja);
+  animation: cargador-barra 1.1s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+.cargador.listo { opacity: 0; visibility: hidden; }
+.cargador.listo .cargador-centro { transform: translateY(-8px); transition: transform .5s ease; }
+html.cargando { overflow: hidden; }
+
+@keyframes cargador-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cargador-barra { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cargador-logo, .cargador-barra i { animation: none; }
+  .cargador-barra i { width: 100%; }
+}
+
+/* ---------- Pulso del cursor ----------
+   Un círculo que late y sigue al mouse. Solo en computadoras con mouse.
+   Para usar el verde de WhatsApp cambia el color por rgba(37, 211, 102, .75). */
+.cursor-pulse {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 138, 31, .75);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: cursor-expand 1.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+.cursor-pulse.oculto { visibility: hidden; }
+
+@keyframes cursor-expand {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  15%  { opacity: .7; }
+  80%  { opacity: .15; transform: translate(-50%, -50%) scale(2.8); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3); }
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-pulse { display: none !important; animation: none; }
+}
+
+/* ---------- Íconos rellenos (logo de WhatsApp) ---------- */
+.ico-relleno { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+/* ---------- Botón flotante de WhatsApp ----------
+   Esquina inferior derecha en todas las pantallas. En computadora, al pasar
+   el mouse aparece el mensaje "Escríbenos por WhatsApp". */
+.wa-flotante {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  animation: wa-entra .5s .8s ease both;
+}
+.wa-boton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #2EDB6E, #1EB257);
+  color: #fff;
+  font-size: 30px;
+  box-shadow: 0 10px 28px rgba(30, 178, 87, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.wa-boton::before {            /* onda que late alrededor */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #25D366;
+  animation: wa-onda 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.wa-burbuja {
+  display: grid;
+  gap: 2px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--tp-oscuro);
+  font: 700 15px/1.2 var(--tp-fuente-titulos);
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(28, 37, 51, .16);
+  opacity: 0;
+  transform: translateX(10px);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.wa-burbuja small { color: var(--tp-gris); font: 500 12px/1.2 var(--tp-fuente-texto); }
+.wa-flotante:hover .wa-burbuja,
+.wa-flotante:focus-visible .wa-burbuja { opacity: 1; transform: none; }
+.wa-flotante:hover .wa-boton { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(30, 178, 87, .45); }
+.wa-flotante:active .wa-boton { transform: scale(.94); }
+.wa-flotante:focus-visible { outline: none; }
+.wa-flotante:focus-visible .wa-boton { outline: 3px solid var(--tp-oscuro); outline-offset: 3px; }
+body.nav-abierto .wa-flotante { display: none; }
+
+@keyframes wa-onda {
+  0%   { transform: scale(1); opacity: .55; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes wa-entra { from { opacity: 0; transform: translateY(16px) scale(.9); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 767.98px) {
+  .wa-flotante { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .wa-boton { width: 56px; height: 56px; font-size: 28px; }
+  .wa-burbuja { display: none; }
+}
+@media (hover: none) { .wa-burbuja { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wa-flotante, .wa-boton::before { animation: none; }
+}
+
+/* ---------- Botón "volver arriba" (encima del de WhatsApp) ---------- */
+.subir {
+  position: fixed;
+  right: calc(max(24px, env(safe-area-inset-right, 0px)) + 8px);
+  bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tp-oscuro);
+  box-shadow: 0 8px 22px rgba(28, 37, 51, .22);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .3s ease, transform .3s ease, visibility .3s, background .2s;
+}
+.subir.visible { opacity: 1; visibility: visible; transform: none; }
+.subir:hover { background: var(--tp-naranja); color: #fff; }
+.subir:focus-visible { outline: 3px solid var(--tp-naranja); outline-offset: 3px; }
+body.nav-abierto .subir { display: none; }
+@media (max-width: 767.98px) {
+  .subir { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 6px); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}

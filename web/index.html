@@ -1,139 +1,764 @@
 <!doctype html>
 <html lang="es-PE">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; img-src 'self' https: data:; frame-src https:; fenced-frame-src https:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>toca.pe · Herramientas gratis para el día a día en el Perú</title>
-<meta name="description" content="Convocatorias de trabajo del Estado y cortes de luz programados en Lima y Callao, en sitios simples y gratuitos, con datos de fuentes oficiales y guías para usarlos.">
-<link rel="canonical" href="https://toca.pe/">
-<meta name="theme-color" content="#1b1b1f">
-<meta name="color-scheme" content="light">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="google-adsense-account" content="ca-pub-6522291453297769">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6522291453297769" crossorigin="anonymous"></script>
-<style>
-:root { --tinta: #1b1b1f; --suave: #55565e; --papel: #f3f3f1; --linea: #d8d8d4; color-scheme: light; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.envoltura { width: min(960px, 100% - 32px); margin-inline: auto; }
-header { padding: 48px 0 12px; }
-.marca { font-size: clamp(2.6rem, 9vw, 4.2rem); font-weight: 800; letter-spacing: -0.03em; margin: 0; line-height: 1; }
-.marca span { color: #b3261e; }
-.lema { font-size: 1.2rem; color: var(--suave); max-width: 32em; margin: 14px 0 0; text-wrap: pretty; }
-.apps { list-style: none; padding: 0; margin: 36px 0; display: grid; gap: 16px; }
-@media (min-width: 760px) { .apps { grid-template-columns: repeat(2, 1fr); } }
-.app a { display: block; height: 100%; background: #fff; border: 1px solid var(--linea); border-top: 6px solid var(--c); border-radius: 8px; padding: 18px; color: var(--tinta); text-decoration: none; }
-.app a:hover { border-color: var(--c); }
-.app a:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
-.app h2 { margin: 0 0 6px; font-size: 1.35rem; }
-.app p { margin: 0 0 12px; color: var(--suave); }
-.app .url { font-weight: 700; color: var(--c); margin: 0; }
-.seccion { margin: 44px 0; max-width: 46em; }
-.seccion h2 { font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 0 12px; }
-.seccion h3 { font-size: 1.15rem; margin: 22px 0 6px; }
-.seccion p, .seccion li { color: var(--suave); }
-.seccion strong { color: var(--tinta); }
-.seccion a { color: var(--tinta); }
-.ficha { background: #fff; border: 1px solid var(--linea); border-left: 6px solid var(--c); border-radius: 8px; padding: 6px 20px 14px; margin: 18px 0; }
-.ficha dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; }
-.ficha dt { font-weight: 700; color: var(--tinta); }
-.ficha dd { margin: 0; color: var(--suave); }
-@media (max-width: 560px) { .ficha dl { grid-template-columns: 1fr; } .ficha dd { margin-bottom: 8px; } }
-details { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
-summary { font-weight: 700; cursor: pointer; min-height: 28px; }
-details p { margin: 10px 0 2px; }
-footer { border-top: 1px solid var(--linea); padding: 24px 0 40px; color: var(--suave); font-size: .95rem; }
-footer a { color: var(--tinta); display: inline-flex; align-items: center; min-height: 44px; }
-</style>
-<script>if (location.hash === "#contacto") location.replace("/contacto/");</script>
-<!-- Visitas anónimas, sin cookies (GoatCounter) -->
-<script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
-<script data-goatcounter="https://3b3n3z3r333.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- ===== SEO: lo que Google muestra en los resultados ===== -->
+  <title>toca.pe | Agencia de Diseño Web y Marketing Digital en Perú</title>
+  <meta name="description" content="Agencia de diseño web en Perú: páginas web, tiendas online con Yape y Plin, marketing digital y CRMs. Precio cerrado en soles. Cotiza gratis por WhatsApp.">
+  <meta name="keywords" content="diseño de páginas web Perú, diseño web Lima, tiendas online Perú, landing pages, marketing digital Perú, CRM para empresas, agencia de diseño web">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="toca.pe">
+  <meta name="theme-color" content="#FF8A1F">
+  <!-- CAMBIA: tu dominio final -->
+  <link rel="canonical" href="https://toca.pe/">
+  <link rel="alternate" hreflang="es-PE" href="https://toca.pe/">
+
+  <!-- Íconos -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="img/toca-pe-icono-1024.png">
+
+  <!-- Cómo se ve el enlace al compartirlo en WhatsApp, Facebook, LinkedIn -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="toca.pe">
+  <meta property="og:title" content="toca.pe | Páginas web y marketing digital que te traen clientes">
+  <meta property="og:description" content="Páginas web, tiendas online y marketing digital para negocios de todo el Perú. Precio cerrado en soles. Cotiza gratis por WhatsApp.">
+  <meta property="og:url" content="https://toca.pe/">
+  <meta property="og:image" content="https://toca.pe/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="toca.pe | Páginas web y marketing digital que te traen clientes">
+  <meta name="twitter:description" content="Páginas web, tiendas online, marketing digital y CRMs que te traen clientes.">
+  <meta name="twitter:image" content="https://toca.pe/img/og.png">
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Activa las animaciones solo si hay JavaScript -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- Estilos (este orden importa) -->
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/navbar.css">
+  <link rel="stylesheet" href="assets/css/inicio.css">
+  <!-- Siempre al final: corrige la escala de Windows (125% / 150%) -->
+  <link rel="stylesheet" href="assets/css/escala-windows.css">
+
+  <!-- Hero: la primera imagen se carga antes (mejora la velocidad en Google) -->
+  <link rel="preload" as="image" href="img/1.jpg" fetchpriority="high">
+
+  <!-- Datos para Google (negocio, sitio y preguntas frecuentes).
+       CAMBIA: teléfono, correo, dominio y redes. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://toca.pe/#negocio",
+        "name": "toca.pe",
+        "description": "Agencia de diseño de páginas web, landing pages, tiendas online, marketing digital y CRMs para negocios de todo el Perú. Precio cerrado en soles y soporte por WhatsApp.",
+        "slogan": "Diseño web que vende por ti",
+        "knowsAbout": ["Diseño de páginas web", "Landing pages", "Tiendas online", "Marketing digital", "SEO", "Publicidad en Facebook e Instagram", "Google Ads", "CRM"],
+        "knowsLanguage": "es",
+        "url": "https://toca.pe/",
+        "logo": "https://toca.pe/img/toca-pe-logo.png",
+        "image": "https://toca.pe/img/og.png",
+        "telephone": "+51999999999",
+        "email": "hola@toca.pe",
+        "priceRange": "S/",
+        "currenciesAccepted": "PEN",
+        "address": { "@type": "PostalAddress", "addressLocality": "Lima", "addressCountry": "PE" },
+        "areaServed": { "@type": "Country", "name": "Perú" },
+        "openingHoursSpecification": [{
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+          "opens": "09:00", "closes": "19:00"
+        }],
+        "sameAs": [],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Servicios de diseño web",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Diseño de páginas web y landing pages" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Tiendas online" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Marketing digital" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "CRM a medida" } }
+          ]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://toca.pe/#sitio",
+        "url": "https://toca.pe/",
+        "name": "toca.pe",
+        "inLanguage": "es-PE",
+        "publisher": { "@id": "https://toca.pe/#negocio" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "¿Cuánto cuesta una página web en Perú?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Depende de lo que necesites: número de secciones, tienda, pagos o integraciones. Te enviamos una cotización cerrada en soles, gratis y sin compromiso, para que sepas el precio exacto antes de empezar." } },
+          { "@type": "Question", "name": "¿Cuánto tiempo toma hacer mi página web?",
+            "acceptedAnswer": { "@type": "Answer", "text": "El tiempo depende del tamaño del proyecto. En la cotización te damos una fecha de entrega clara y te mostramos avances durante el trabajo." } },
+          { "@type": "Question", "name": "¿Mi página web se verá bien en celular?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sí. Todas nuestras webs se diseñan primero para celular y se prueban en computadora, tablet y distintos teléfonos." } },
+          { "@type": "Question", "name": "¿Mi web aparecerá en Google?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Entregamos tu web con SEO básico: títulos, descripciones, velocidad, datos estructurados y alta en Google Search Console, para que Google la encuentre y la muestre." } },
+          { "@type": "Question", "name": "¿Mi tienda online puede cobrar con Yape, Plin o tarjeta?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sí. Configuramos los medios de pago que uses en tu negocio, como tarjeta, Yape o Plin, además de envíos y gestión de pedidos." } },
+          { "@type": "Question", "name": "¿Me ayudan con el dominio y el hosting?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sí. Te asesoramos para elegir tu dominio (.pe o .com) y el hosting, y dejamos todo publicado y funcionando." } },
+          { "@type": "Question", "name": "¿Ustedes también hacen marketing digital?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sí. Además de crear tu web, podemos hacer tus anuncios en Facebook, Instagram, TikTok y Google, y cuidar tus redes. Así una sola agencia se encarga de atraer clientes y de recibirlos en tu web." } },
+          { "@type": "Question", "name": "¿Trabajan solo con negocios de Lima?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Trabajamos con negocios de todo el Perú. Todo el proceso se hace por WhatsApp y videollamada, y te mostramos avances en cada etapa." } }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-<header class="envoltura">
-  <h1 class="marca">toca<span>.pe</span></h1>
-  <p class="lema">Sitios simples y gratuitos para resolver cosas del día a día en el Perú, con datos de fuentes oficiales.</p>
-</header>
-<main class="envoltura">
-  <ul class="apps">
-    <li class="app" style="--c:#0b5560"><a href="https://chambearhoy.toca.pe/">
-      <h2>Chamba al Toque</h2>
-      <p>Convocatorias CAS, trabajos y prácticas en el Estado, con sueldo, requisitos y fecha límite. Datos de Talento Perú (SERVIR).</p>
-      <p class="url">chambearhoy.toca.pe</p></a></li>
-    <li class="app" style="--c:#14213d"><a href="https://cortehoy.toca.pe/">
-      <h2>Corte Hoy</h2>
-      <p>Cortes de luz programados en Lima y Callao por distrito, con horarios y calles. Avisos de Pluz y Luz del Sur.</p>
-      <p class="url">cortehoy.toca.pe</p></a></li>
-  </ul>
 
-  <section class="seccion">
-    <h2>Qué es toca.pe</h2>
-    <p>Muchos datos públicos útiles existen, pero están repartidos en portales difíciles de usar desde el celular: un buscador con cientos de páginas, un PDF por cada aviso, una web distinta por cada empresa. toca.pe reúne algunos de esos datos en sitios simples, que cargan rápido con datos móviles y que se entienden en un minuto.</p>
-    <p>No reemplazamos a las fuentes oficiales: las ordenamos, las resumimos y enlazamos siempre al documento original para que puedas confirmarlo.</p>
-  </section>
+<!-- =========================================================
+     INICIO toca.pe (HTML + CSS + JS puros)
+     CAMBIA: el número de WhatsApp en assets/js/inicio.js (constante WHATSAPP),
+     hola@toca.pe por tu correo, el horario y los enlaces de tus redes.
+     ========================================================= -->
 
-  <section class="seccion">
-    <h2>Nuestros sitios</h2>
+<!-- ===== Cargador de página ===== -->
+<div class="cargador" id="cargador" aria-hidden="true">
+  <div class="cargador-centro">
+    <img class="cargador-logo" src="img/toca-pe-logo.png" alt="" width="180" height="56">
+    <span class="cargador-barra"><i></i></span>
+  </div>
+</div>
 
-    <div class="ficha" style="--c:#0b5560">
-      <h3><a href="https://chambearhoy.toca.pe/">Chamba al Toque</a>: trabajo en el Estado</h3>
-      <p>Todas las convocatorias vigentes del Estado peruano en un solo lugar, con lo que importa a primera vista: sueldo, requisitos, número de plazas y fecha límite. Se pueden filtrar por departamento, por entidad o por temas como <a href="https://chambearhoy.toca.pe/sin-experiencia/">sin experiencia</a> o <a href="https://chambearhoy.toca.pe/secundaria-completa/">solo secundaria</a>, y también hay prácticas preprofesionales y profesionales.</p>
-      <dl>
-        <dt>Para quién</dt><dd>Quien busca trabajo en el sector público: recién egresados, técnicos, profesionales y personas que buscan su primer empleo.</dd>
-        <dt>Datos</dt><dd>Talento Perú, el portal de convocatorias de SERVIR (Autoridad Nacional del Servicio Civil). Cada oferta enlaza a las bases publicadas por la entidad.</dd>
-        <dt>Actualización</dt><dd>Varias veces al día. Las convocatorias vencidas salen del listado.</dd>
-        <dt>Guías</dt><dd><a href="https://chambearhoy.toca.pe/como-postular-cas/">Cómo postular a un CAS</a>, <a href="https://chambearhoy.toca.pe/como-leer-las-bases/">cómo leer las bases</a>, <a href="https://chambearhoy.toca.pe/hoja-de-vida-documentada/">cómo armar tu hoja de vida documentada</a> y <a href="https://chambearhoy.toca.pe/errores-al-postular/">10 errores al postular</a>.</dd>
-      </dl>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<!-- ===== Barra superior ===== -->
+<div class="topbar">
+  <div class="contenedor">
+    <div class="topbar-izq">
+      <a href="mailto:hola@toca.pe" data-correo>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        <span data-dato="correo">hola@toca.pe</span>
+      </a>
+      <i class="sep" aria-hidden="true"></i>
+      <span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-dato="horario">Lun a Sáb: 9:00 a. m. – 7:00 p. m.</span>
+      </span>
+    </div>
+    <div class="topbar-der">
+      <span class="titulo">Síguenos</span>
+      <a class="red-social" href="#" data-red="instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>
+      </a>
+      <a class="red-social" href="#" data-red="facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/></svg>
+      </a>
+      <a class="red-social" href="#" data-red="tiktok" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.8 2.2 4.6 5 5"/></svg>
+      </a>
+      <a class="red-social" href="#" data-red="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<nav class="navbar-principal" aria-label="Navegación principal">
+  <div class="nav-contenedor">
+
+    <a class="nav-logo" href="index.html" aria-label="toca.pe, ir al inicio">
+      <img src="img/toca-pe-logo.png" alt="toca.pe, diseño de páginas web" width="180" height="56">
+    </a>
+
+    <button class="nav-toggler" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+    </button>
+
+    <div class="offcanvas" id="menu-principal" tabindex="-1" aria-label="Menú principal">
+
+      <div class="offcanvas-header">
+        <a class="nav-logo" href="index.html" aria-label="toca.pe, ir al inicio">
+          <img src="img/toca-pe-logo.png" alt="toca.pe, diseño de páginas web" width="180" height="56">
+        </a>
+        <button type="button" class="btn-cerrar" aria-label="Cerrar menú">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="offcanvas-body">
+        <ul class="nav-lista">
+
+          <li class="nav-item">
+            <a href="index.html" class="nav-link" data-seccion="">Inicio</a>
+          </li>
+
+          <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle" type="button" data-seccion="servicios" aria-expanded="false" aria-controls="submenu-servicios">
+              Servicios
+            </button>
+            <div class="dropdown-menu" id="submenu-servicios">
+              <ul class="mega-grid">
+                <li>
+                  <a class="dropdown-item" href="servicios/paginas-web/index.html">
+                    <span class="item-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></span>
+                    <span class="item-txt"><strong>Páginas Web</strong><small>Sitios corporativos y landing pages para tus anuncios</small></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="servicios/tiendas-online/index.html">
+                    <span class="item-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>
+                    <span class="item-txt"><strong>Tiendas Online <em class="item-badge">Popular</em></strong><small>Catálogo, carrito y pagos con tarjeta, Yape o Plin</small></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="servicios/marketing-digital/index.html">
+                    <span class="item-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l5 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/></svg></span>
+                    <span class="item-txt"><strong>Marketing Digital</strong><small>Anuncios, redes sociales y SEO que traen clientes</small></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="servicios/crm/index.html">
+                    <span class="item-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/></svg></span>
+                    <span class="item-txt"><strong>CRMs</strong><small>Clientes, ventas y seguimiento en un solo lugar</small></span>
+                  </a>
+                </li>
+              </ul>
+              <div class="mega-pie">
+                <a class="mega-todos" href="servicios/index.html">Ver todos los servicios <span aria-hidden="true">→</span></a>
+                <span class="mega-ayuda">¿No sabes cuál elegir? <a href="contacto/index.html">Te asesoramos gratis</a></span>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item">
+            <a href="portafolio/index.html" class="nav-link" data-seccion="portafolio">Portafolio</a>
+          </li>
+
+          <li class="nav-item">
+            <a href="nosotros/index.html" class="nav-link" data-seccion="nosotros">Nosotros</a>
+          </li>
+
+          <li class="nav-item">
+            <a href="contacto/index.html" class="nav-link" data-seccion="contacto">Contacto</a>
+          </li>
+        </ul>
+
+        <!-- Datos útiles (solo en el menú del celular) -->
+        <div class="panel-info solo-movil">
+          <p class="panel-titulo">Atención</p>
+          <p class="panel-dato">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span data-dato="horario">Lun a Sáb: 9:00 a. m. – 7:00 p. m.</span>
+          </p>
+          <div class="panel-redes">
+            <a class="panel-red" href="#" data-red="instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
+            <a class="panel-red" href="#" data-red="facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/></svg></a>
+            <a class="panel-red" href="#" data-red="tiktok" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.8 2.2 4.6 5 5"/></svg></a>
+            <a class="panel-red" href="#" data-red="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17"/></svg></a>
+          </div>
+        </div>
+
+        <!-- Acciones de contacto -->
+        <div class="nav-contacto">
+          <!-- Botón Contactar (escritorio). El número se pone en assets/js/inicio.js -->
+          <a href="#" data-whatsapp target="_blank" rel="noopener noreferrer"
+             class="btn-contactar" aria-label="Contactar por WhatsApp (se abre en una nueva pestaña)">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2L9 10z"/></svg>
+            <span>Contactar</span>
+          </a>
+
+          <a href="mailto:hola@toca.pe" data-correo="Quiero mi web"
+             class="btn-icono solo-movil-flex" title="Enviar correo" aria-label="Enviar un correo">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <span class="solo-movil">Correo</span>
+          </a>
+
+          <a href="#" data-whatsapp
+             target="_blank" rel="noopener noreferrer"
+             class="btn-whatsapp" aria-label="Cotizar por WhatsApp (se abre en una nueva pestaña)">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2L9 10z"/></svg>
+            <span class="solo-escritorio">Cotizar</span>
+            <span class="solo-movil">Cotizar por WhatsApp</span>
+          </a>
+        </div>
+      </div>
     </div>
 
-    <div class="ficha" style="--c:#14213d">
-      <h3><a href="https://cortehoy.toca.pe/">Corte Hoy</a>: cortes de luz programados</h3>
-      <p>Los cortes de luz programados por mantenimiento en Lima y Callao, ordenados por distrito, con el día, el horario y las calles afectadas. En vez de abrir un PDF por cada aviso, buscas tu distrito y ves si te toca.</p>
-      <dl>
-        <dt>Para quién</dt><dd>Hogares y negocios de Lima Metropolitana y Callao que necesitan planificar su día: quien trabaja en casa, tiendas, bodegas, talleres.</dd>
-        <dt>Datos</dt><dd>Los avisos oficiales de las distribuidoras eléctricas Pluz (antes Enel) y Luz del Sur.</dd>
-        <dt>Actualización</dt><dd>Cuatro veces al día.</dd>
-      </dl>
+  </div>
+  <div class="nav-fondo"></div>
+</nav>
+
+<main id="contenido">
+
+  <!-- ===== Hero (slider) ===== -->
+  <section class="hero" aria-label="Presentación" aria-roledescription="carrusel">
+
+    <!-- Diapositiva 1 -->
+    <div class="slide activo" aria-roledescription="diapositiva" aria-label="1 de 2">
+      <div class="slide-imagen">
+        <!-- Imagen 1 del hero (1920 × 900 px aprox.) -->
+        <img src="img/1.jpg" alt="Diseño de páginas web profesionales en Perú" width="1920" height="900" fetchpriority="high">
+      </div>
+      <div class="contenedor">
+        <div class="hero-contenido">
+          <p class="hero-subtitulo">Agencia de diseño web en Perú</p>
+          <h1 class="hero-titulo">Diseño Web que<br><span>Vende</span> por Ti</h1>
+          <p class="hero-texto">Creamos páginas web, tiendas online y campañas de marketing digital para negocios de todo el Perú. Precio cerrado en soles, sin tecnicismos y con soporte por WhatsApp.</p>
+          <a class="btn-cotizar" href="#" data-whatsapp target="_blank" rel="noopener noreferrer">Cotiza gratis por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 2 (texto a la derecha) -->
+    <div class="slide derecha" aria-roledescription="diapositiva" aria-label="2 de 2" aria-hidden="true">
+      <div class="slide-imagen">
+        <!-- Imagen 2 del hero (1920 × 900 px aprox.) -->
+        <img src="img/2.jpg" alt="Cliente comprando en una tienda online desde su celular" width="1920" height="900" loading="lazy">
+      </div>
+      <div class="contenedor">
+        <div class="hero-contenido">
+          <p class="hero-subtitulo">Tiendas online en Perú</p>
+          <h2 class="hero-titulo">Tu Tienda Abierta<br><span>Todo</span> el Día</h2>
+          <p class="hero-texto">Vende con catálogo, carrito y pagos con tarjeta, Yape o Plin, mientras tú te ocupas de tu negocio.</p>
+          <a class="btn-cotizar" href="#" data-whatsapp="Hola, quisiera cotizar una tienda online." target="_blank" rel="noopener noreferrer" tabindex="-1">Cotiza gratis por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Puntos del slider -->
+    <div class="slider-puntos">
+      <button type="button" class="punto activo" aria-label="Ver diapositiva 1" aria-current="true"></button>
+      <button type="button" class="punto" aria-label="Ver diapositiva 2"></button>
     </div>
   </section>
 
-  <section class="seccion">
-    <h2>Cómo trabajamos</h2>
-    <ul>
-      <li><strong>Solo datos públicos y oficiales.</strong> Usamos información que las propias entidades publican y citamos siempre la fuente.</li>
-      <li><strong>Gratis y sin registro.</strong> No pedimos DNI, correo ni teléfono, y no hay cuentas que crear.</li>
-      <li><strong>Hechos para el celular.</strong> Páginas livianas que cargan rápido aunque la señal sea mala.</li>
-      <li><strong>Independientes.</strong> toca.pe no es una entidad del Estado ni una empresa eléctrica; para cualquier trámite manda siempre la fuente oficial.</li>
-      <li><strong>Corregimos rápido.</strong> Si ves un dato mal o quieres que retiremos algo, <a href="/contacto/">escríbenos</a>.</li>
+  <!-- ===== Beneficios ===== -->
+  <section class="beneficios" aria-label="Por qué elegir toca.pe">
+    <ul class="beneficios-grid contenedor">
+      <li class="beneficio">
+        <span class="beneficio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg></span>
+        <div>
+          <h3>Precio Cerrado</h3>
+          <p>Sabes el costo exacto en soles antes de empezar, sin sorpresas</p>
+        </div>
+      </li>
+      <li class="beneficio">
+        <span class="beneficio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <div>
+          <h3>Todo a tu Nombre</h3>
+          <p>Tu dominio, tu web y tus cuentas siempre son tuyos</p>
+        </div>
+      </li>
+      <li class="beneficio">
+        <span class="beneficio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-2"/></svg></span>
+        <div>
+          <h3>Soporte Cercano</h3>
+          <p>Te acompañamos por WhatsApp antes y después de publicar</p>
+        </div>
+      </li>
     </ul>
   </section>
 
-  <section class="seccion">
-    <h2>Preguntas frecuentes</h2>
-    <details>
-      <summary>¿Puedo postular a un trabajo desde Chamba al Toque?</summary>
-      <p>No. La postulación se hace siempre ante la entidad que convoca, siguiendo sus bases. Nosotros te mostramos la convocatoria resumida y el enlace a las bases oficiales.</p>
-    </details>
-    <details>
-      <summary>¿Cobran por publicar o por postular?</summary>
-      <p>No. Los sitios son gratuitos y postular al Estado también lo es. Si alguien te pide dinero para «asegurarte» una plaza, es una estafa.</p>
-    </details>
-    <details>
-      <summary>¿Por qué un corte de luz no aparece en Corte Hoy?</summary>
-      <p>Solo mostramos los cortes programados que las distribuidoras publican con anticipación. Las fallas imprevistas o los cortes de emergencia no se anuncian antes; para esos, comunícate con tu empresa eléctrica.</p>
-    </details>
-    <details>
-      <summary>¿Cómo se mantienen los sitios?</summary>
-      <p>Con anuncios. Pueden aparecer anuncios de Google; lo explicamos en <a href="/privacidad/">privacidad y cookies</a>.</p>
-    </details>
+  <!-- ===== Sobre nosotros ===== -->
+  <section class="nosotros" id="nosotros" aria-labelledby="nosotros-titulo">
+    <div class="contenedor nosotros-grid">
+
+      <!-- Imágenes en composición -->
+      <div class="nosotros-collage">
+        <img class="foto-principal" src="img/nosotros-1.jpg" alt="Diseño de una página web en computadora" width="900" height="1080" loading="lazy">
+        <img class="foto-secundaria" src="img/nosotros-2.jpg" alt="Boceto a mano del diseño de una web" width="600" height="600" loading="lazy">
+        <div class="collage-sello">
+          <strong>100%</strong>
+          <span>Adaptado a celular</span>
+        </div>
+      </div>
+
+      <!-- Texto -->
+      <div class="nosotros-texto">
+        <p class="etiqueta">Sobre nosotros</p>
+        <h2 class="titulo-seccion" id="nosotros-titulo">Agencia de Diseño Web con Propósito, <span>Resultados</span> y Compromiso</h2>
+        <p class="nosotros-intro">Unimos diseño, tecnología y estrategia para crear sitios que se ven profesionales, cargan rápido y convierten visitas en clientes.</p>
+
+        <ul class="nosotros-lista">
+          <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><strong>Páginas web y landing pages</strong><span>A la medida de tu marca y tus campañas</span></div></li>
+          <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><strong>Tiendas online</strong><span>Pagos, envíos y gestión de pedidos</span></div></li>
+          <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><strong>Marketing digital y CRMs</strong><span>Más clientes y ventas ordenadas</span></div></li>
+        </ul>
+
+        <div class="nosotros-pie">
+          <a class="btn-leer" href="#servicios">Ver servicios</a>
+          <div class="autor">
+            <!-- Tu foto: img/perfi.png -->
+            <span class="autor-foto"><img src="img/perfi.png" alt="Fundador de toca.pe" width="56" height="56" loading="lazy"></span>
+            <div>
+              <p class="autor-nombre">Tu Nombre</p>
+              <p class="autor-cargo">Fundador de toca.pe</p>
+            </div>
+          </div>
+          <!-- PON TU FIRMA: reemplaza el span por <img src="img/firma.png" alt="Firma"> -->
+          <span class="firma-marcador">Tu firma</span>
+        </div>
+      </div>
+
+    </div>
   </section>
+
+  <!-- ===== Servicios ===== -->
+  <section class="servicios" id="servicios" aria-labelledby="servicios-titulo">
+    <div class="contenedor">
+      <header class="seccion-cabecera revelar">
+        <p class="etiqueta etiqueta-centro">Nuestros servicios</p>
+        <h2 class="titulo-seccion" id="servicios-titulo">Servicios de <span>Diseño Web</span> para Hacer Crecer tu Negocio</h2>
+        <p class="seccion-texto">Todo lo que tu negocio necesita para vender por internet, con un solo equipo: tu web, tu tienda, tus anuncios y tus clientes ordenados.</p>
+      </header>
+
+      <ul class="servicios-grid">
+        <li class="servicio revelar">
+          <span class="servicio-num" aria-hidden="true">01</span>
+          <span class="servicio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></span>
+          <h3>Diseño de Páginas Web</h3>
+          <p>Webs corporativas y landing pages que transmiten confianza y convierten visitas en clientes.</p>
+          <ul class="servicio-lista">
+            <li>Diseño a la medida de tu marca</li>
+            <li>Landing pages para tus anuncios</li>
+            <li>Adaptada a celular y lista para Google</li>
+          </ul>
+          <a class="servicio-link" href="#" data-whatsapp="Hola, quisiera cotizar una página web." target="_blank" rel="noopener noreferrer">Cotizar página web <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="servicio destacado revelar">
+          <span class="servicio-badge">Más pedido</span>
+          <span class="servicio-num" aria-hidden="true">02</span>
+          <span class="servicio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>
+          <h3>Tiendas Online</h3>
+          <p>Vende las 24 horas con catálogo, carrito y pagos seguros desde cualquier celular.</p>
+          <ul class="servicio-lista">
+            <li>Pagos con tarjeta, Yape o Plin</li>
+            <li>Gestión de pedidos y envíos</li>
+            <li>Panel fácil para tus productos</li>
+          </ul>
+          <a class="servicio-link" href="#" data-whatsapp="Hola, quisiera cotizar una tienda online." target="_blank" rel="noopener noreferrer">Cotizar tienda online <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="servicio revelar">
+          <span class="servicio-num" aria-hidden="true">03</span>
+          <span class="servicio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l5 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/></svg></span>
+          <h3>Marketing Digital</h3>
+          <p>Campañas y contenido que hacen que más clientes encuentren tu negocio.</p>
+          <ul class="servicio-lista">
+            <li>Anuncios en Facebook, Instagram y Google</li>
+            <li>Gestión de redes sociales</li>
+            <li>SEO y reportes de resultados</li>
+          </ul>
+          <a class="servicio-link" href="#" data-whatsapp="Hola, quisiera cotizar marketing digital." target="_blank" rel="noopener noreferrer">Cotizar marketing digital <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="servicio revelar">
+          <span class="servicio-num" aria-hidden="true">04</span>
+          <span class="servicio-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/></svg></span>
+          <h3>CRM a Medida</h3>
+          <p>Ordena tus clientes, ventas y seguimientos en un solo lugar, sin hojas de cálculo.</p>
+          <ul class="servicio-lista">
+            <li>Clientes y oportunidades de venta</li>
+            <li>Recordatorios y reportes</li>
+            <li>Acceso para todo tu equipo</li>
+          </ul>
+          <a class="servicio-link" href="#" data-whatsapp="Hola, quisiera cotizar un CRM." target="_blank" rel="noopener noreferrer">Cotizar CRM <span aria-hidden="true">→</span></a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Cifras ===== -->
+  <section class="cifras" aria-label="Lo que incluye cada proyecto">
+    <div class="cifras-fondo" data-parallax aria-hidden="true"></div>
+    <ul class="contenedor cifras-grid">
+      <li class="revelar"><strong>100%</strong><span>Adaptadas a celular</span></li>
+      <li class="revelar"><strong>SEO</strong><span>Listas para Google</span></li>
+      <li class="revelar"><strong>24/7</strong><span>Tu web vendiendo siempre</span></li>
+      <li class="revelar"><strong>1 a 1</strong><span>Soporte por WhatsApp</span></li>
+    </ul>
+  </section>
+
+  <!-- ===== Proceso ===== -->
+  <section class="proceso" aria-labelledby="proceso-titulo">
+    <div class="contenedor">
+      <header class="seccion-cabecera revelar">
+        <p class="etiqueta etiqueta-centro">Cómo trabajamos</p>
+        <h2 class="titulo-seccion" id="proceso-titulo">Tu Web Lista en <span>4 Pasos</span> Simples</h2>
+        <p class="seccion-texto">Un proceso claro, sin tecnicismos. Siempre sabes en qué etapa va tu proyecto.</p>
+      </header>
+      <ol class="proceso-grid">
+        <li class="paso revelar">
+          <span class="paso-num">1</span>
+          <h3>Conversamos</h3>
+          <p>Nos cuentas tu negocio y tus metas. Te enviamos una cotización cerrada, gratis.</p>
+        </li>
+        <li class="paso revelar">
+          <span class="paso-num">2</span>
+          <h3>Diseñamos</h3>
+          <p>Creamos el diseño de tu web y lo ajustamos contigo hasta que te encante.</p>
+        </li>
+        <li class="paso revelar">
+          <span class="paso-num">3</span>
+          <h3>Desarrollamos</h3>
+          <p>Programamos tu web rápida, segura, adaptada a celular y optimizada para Google.</p>
+        </li>
+        <li class="paso revelar">
+          <span class="paso-num">4</span>
+          <h3>Publicamos</h3>
+          <p>La ponemos en línea con tu dominio y te seguimos acompañando por WhatsApp.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Portafolio ===== -->
+  <section class="portafolio" id="portafolio" aria-labelledby="portafolio-titulo">
+    <div class="contenedor">
+      <div class="portafolio-cabecera revelar">
+        <div>
+          <p class="etiqueta">Portafolio</p>
+          <h2 class="titulo-seccion" id="portafolio-titulo">Proyectos que <span>Hablan</span> por Nosotros</h2>
+        </div>
+      </div>
+
+      <!-- PON TUS PROYECTOS: cambia cada "img-marcador" por
+           <img src="img/proyecto-1.jpg" alt="Nombre del proyecto" loading="lazy">
+           y el nombre, la categoría y el enlace. data-categoria: web, tienda, marketing o crm -->
+      <ul class="portafolio-grid">
+        <li class="proyecto revelar" data-categoria="web"> 
+          <a href="https://www.indupro.com.pe/" 
+          class="proyecto-enlace" 
+          target="_blank" 
+          rel="noopener noreferrer">
+            <img src="img/proyecto-1.jpg" alt="Indupro" loading="lazy">
+            <div class="proyecto-info"><span>Página web</span><h3>Indupro | Ferreteria Industrial</h3></div>
+          </a>
+        </li>
+        <li class="proyecto revelar" data-categoria="tienda">
+          <a href="https://trasportespascal.com/" 
+          class="proyecto-enlace" 
+          target="_blank" 
+          rel="noopener noreferrer">
+            <img src="img/proyecto-2.jpg" alt="Indupro" loading="lazy">
+            <div class="proyecto-info"><span>Página web</span><h3>Transportes Pascal</h3></div>
+          </a>
+        </li>
+        <li class="proyecto revelar" data-categoria="marketing">
+          <a href="https://chambearhoy.toca.pe/" 
+          class="proyecto-enlace" 
+          target="_blank" 
+          rel="noopener noreferrer">
+            <img src="img/proyecto-3.jpg" alt="Indupro" loading="lazy">
+            <div class="proyecto-info"><span>APIs</span><h3>Trabajos Estado</h3></div>
+          </a>
+        </li>
+        <li class="proyecto revelar" data-categoria="crm">
+          <a 
+          class="proyecto-enlace" 
+          target="_blank" 
+          rel="noopener noreferrer">
+            <img src="img/proyecto-4.jpg" alt="Indupro" loading="lazy">
+            <div class="proyecto-info"><span>CRM</span><h3>CRM Tienda Online</h3></div>
+          </a>
+        </li>
+        <li class="proyecto revelar" data-categoria="tienda">
+          <a href="https://licitarhoy.toca.pe/" 
+          class="proyecto-enlace" 
+          target="_blank" 
+          rel="noopener noreferrer">
+            <img src="img/proyecto-5.jpg" alt="Indupro" loading="lazy">
+            <div class="proyecto-info"><span>WEB scraping</span><h3>Licitaciones Estado</h3></div>
+          </a>
+        </li>
+        <li class="proyecto revelar" data-categoria="web">
+          <a href="https://cortehoy.toca.pe/" 
+          class="proyecto-enlace" 
+          target="_blank" 
+          rel="noopener noreferrer">
+            <img src="img/proyecto-6.jpg" alt="Indupro" loading="lazy">
+            <div class="proyecto-info"><span>WEB scraping</span><h3>Programacion de Cortes de Luz</h3></div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Llamada a la acción ===== -->
+  <section class="cta" aria-labelledby="cta-titulo">
+    <div class="contenedor cta-caja revelar">
+      <div class="cta-texto">
+        <h2 id="cta-titulo">¿Listo para Tener una Web que te <span>Traiga Clientes</span>?</h2>
+        <p>Escríbenos hoy y recibe tu cotización gratis, sin compromiso y en soles.</p>
+      </div>
+      <div class="cta-acciones">
+        <a class="btn-principal" href="#" data-whatsapp target="_blank" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2L9 10z"/></svg>
+          Cotizar por WhatsApp
+        </a>
+        <a class="btn-borde" href="contacto/index.html">Ir a contacto</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Preguntas frecuentes ===== -->
+  <section class="faq" id="preguntas" aria-labelledby="faq-titulo">
+    <div class="contenedor faq-grid">
+      <div class="faq-intro revelar">
+        <p class="etiqueta">Preguntas frecuentes</p>
+        <h2 class="titulo-seccion" id="faq-titulo">Resolvemos tus <span>Dudas</span> antes de Empezar</h2>
+        <p class="seccion-texto">Lo que más nos preguntan antes de crear su web. ¿Tienes otra duda? Te respondemos el mismo día.</p>
+
+        <div class="faq-tarjeta">
+          <p class="faq-tarjeta-titulo">¿Aún tienes preguntas?</p>
+          <p class="faq-tarjeta-texto">Habla directo con nosotros y recibe asesoría gratis.</p>
+          <a class="faq-contacto" href="#" data-whatsapp="Hola, tengo una consulta sobre una página web." target="_blank" rel="noopener noreferrer">
+            <span class="faq-contacto-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2L9 10z"/></svg></span>
+            <span><small>Escríbenos por WhatsApp</small><strong data-dato="whatsapp">+51 999 999 999</strong></span>
+          </a>
+          <a class="faq-correo" href="#" data-correo>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <span data-dato="correo">hola@toca.pe</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Solo se abre una pregunta a la vez.
+           Si cambias una pregunta aquí, cámbiala también en el bloque "FAQPage" del <head> -->
+      <div class="faq-lista revelar">
+        <details class="pregunta" name="faq" open>
+          <summary><span class="pregunta-num">01</span><span class="pregunta-txt">¿Cuánto cuesta una página web en Perú?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>Depende de lo que necesites: número de secciones, tienda, pagos o integraciones. Te enviamos una cotización cerrada en soles, gratis y sin compromiso, para que sepas el precio exacto antes de empezar.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">02</span><span class="pregunta-txt">¿Cuánto tiempo toma hacer mi página web?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>El tiempo depende del tamaño del proyecto. En la cotización te damos una fecha de entrega clara y te mostramos avances durante el trabajo.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">03</span><span class="pregunta-txt">¿Mi página web se verá bien en celular?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>Sí. Todas nuestras webs se diseñan primero para celular y se prueban en computadora, tablet y distintos teléfonos.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">04</span><span class="pregunta-txt">¿Mi web aparecerá en Google?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>Entregamos tu web con SEO básico: títulos, descripciones, velocidad, datos estructurados y alta en Google Search Console, para que Google la encuentre y la muestre.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">05</span><span class="pregunta-txt">¿Mi tienda online puede cobrar con Yape, Plin o tarjeta?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>Sí. Configuramos los medios de pago que uses en tu negocio, como tarjeta, Yape o Plin, además de envíos y gestión de pedidos.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">06</span><span class="pregunta-txt">¿Me ayudan con el dominio y el hosting?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>Sí. Te asesoramos para elegir tu dominio (.pe o .com) y el hosting, y dejamos todo publicado y funcionando.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">07</span><span class="pregunta-txt">¿Ustedes también hacen marketing digital?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>Sí. Además de crear tu web, podemos hacer tus anuncios en Facebook, Instagram, TikTok y Google, y cuidar tus redes. Así una sola agencia se encarga de atraer clientes y de recibirlos en tu web.</p></div>
+        </details>
+        <details class="pregunta" name="faq">
+          <summary><span class="pregunta-num">08</span><span class="pregunta-txt">¿Trabajan solo con negocios de Lima?</span><span class="pregunta-ico" aria-hidden="true"></span></summary>
+          <div class="respuesta"><p>No. Trabajamos con negocios de todo el Perú. Todo el proceso se hace por WhatsApp y videollamada, y te mostramos avances en cada etapa.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
 </main>
-<footer class="envoltura">
-  <p>toca.pe no es una entidad del Estado ni una empresa de las fuentes citadas. Los sitios son gratuitos.</p>
-  <p><a href="/privacidad/">Privacidad y cookies</a> · <a href="/contacto/">Contacto</a></p>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="footer-banda">
+    <div class="footer-banda-fondo" data-parallax aria-hidden="true"></div>
+    <div class="contenedor footer-inicio">
+      <p class="footer-frase">Hagamos crecer tu <span>negocio</span> en internet.</p>
+      <div class="footer-acciones">
+        <a class="footer-btn" href="#" data-whatsapp target="_blank" rel="noopener noreferrer"><svg class="ico-relleno" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>Cotizar por WhatsApp</a>
+        <a class="footer-btn footer-btn-linea" href="contacto/index.html">Escríbenos</a>
+      </div>
+    </div>
+  </div>
+  <div class="contenedor footer-grid">
+
+    <div class="footer-marca">
+      <a class="footer-logo" href="index.html" aria-label="toca.pe, ir al inicio">
+        <img src="img/toca-pe-logo-oscuro.png" alt="toca.pe" width="160" height="50">
+      </a>
+      <p>Agencia de diseño de páginas web en Perú. Creamos webs, tiendas online, CRMs y campañas de marketing digital que te ayudan a vender más.</p>
+      <p class="footer-redes-titulo">Síguenos</p>
+      <div class="footer-redes">
+        <a href="#" data-red="instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
+        <a href="#" data-red="facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/></svg></a>
+        <a href="#" data-red="tiktok" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.8 2.2 4.6 5 5"/></svg></a>
+        <a href="#" data-red="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17"/></svg></a>
+      </div>
+    </div>
+
+    <nav class="footer-col" aria-label="Servicios">
+      <h2>Servicios</h2>
+      <ul>
+        <li><a href="servicios/paginas-web/index.html">Páginas web y landing pages</a></li>
+        <li><a href="servicios/tiendas-online/index.html">Tiendas online</a></li>
+        <li><a href="servicios/marketing-digital/index.html">Marketing digital</a></li>
+        <li><a href="servicios/crm/index.html">CRM a medida</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Empresa">
+      <h2>Empresa</h2>
+      <ul>
+        <li><a href="nosotros/index.html">Nosotros</a></li>
+        <li><a href="portafolio/index.html">Portafolio</a></li>
+        <li><a href="servicios/index.html#preguntas">Preguntas frecuentes</a></li>
+        <li><a href="contacto/index.html">Contacto</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-col">
+      <h2>Contacto</h2>
+      <ul class="footer-contacto">
+        <li><span class="footer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2L9 10z"/></svg></span><span><small>WhatsApp</small><a href="#" data-whatsapp target="_blank" rel="noopener noreferrer" data-dato="whatsapp">+51 999 999 999</a></span></li>
+        <li><span class="footer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span><small>Correo</small><a href="mailto:hola@toca.pe" data-correo><span data-dato="correo">hola@toca.pe</span></a></span></li>
+        <li><span class="footer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><small>Horario</small><span data-dato="horario">Lun a Sáb: 9:00 a. m. – 7:00 p. m.</span></span></li>
+        <li><span class="footer-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span><small>Ubicación</small><span data-dato="direccion">Lima, Perú</span></span></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-pie">
+    <div class="contenedor footer-pie-fila">
+      <p>© <span data-dato="anio">2026</span> toca.pe. Todos los derechos reservados.</p>
+      <ul class="footer-legal">
+        <li><a href="privacidad/index.html">Política de privacidad</a></li>
+        <li><a href="contacto/index.html">Contacto</a></li>
+      </ul>
+    </div>
+  </div>
 </footer>
+
+<!-- Botón flotante de WhatsApp (todas las pantallas) -->
+<a class="wa-flotante" href="#" data-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp (se abre en una nueva pestaña)">
+  <span class="wa-burbuja" aria-hidden="true"><small>¿Tienes un proyecto?</small>Escríbenos por WhatsApp</span>
+  <span class="wa-boton"><svg class="ico-relleno" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg></span>
+</a>
+<!-- Botón "volver arriba": aparece al bajar, encima del de WhatsApp -->
+<a class="subir" href="#top" aria-label="Volver arriba">
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</a>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script src="assets/js/navbar.js"></script>
+<script src="assets/js/inicio.js"></script>
 </body>
 </html>

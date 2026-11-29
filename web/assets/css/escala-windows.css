@@ -1,0 +1,38 @@
+/* ==========================================================
+   Windows con escala al 125% o 150%: que la web se vea igual que al 100%.
+
+   Windows agranda todo: un monitor 1920x1080 al 125% hace que el navegador
+   vea solo 1536 x ~730 px, y al 150% solo 1280 x ~620 px. Por eso todo se
+   ve más grande y "deformado".
+
+   Aquí se usa `zoom` para devolver la página a su tamaño de 100%:
+   125% -> zoom .8   (1536 / .8  = 1920 px de ancho útil)
+   150% -> zoom .667 (1280 / .667 = 1920 px de ancho útil)
+   Así se corrige TODO de una vez (letras, márgenes, íconos, imágenes),
+   aunque el CSS use px, sin tener que ajustar cada medida.
+
+   Cárgalo DESPUÉS de todos los demás CSS.
+   Al 100%, en celulares y en tablets no cambia nada (solo actúa en
+   pantallas de escritorio anchas).
+   ========================================================== */
+
+/* ---------- Escala 125% (1.25 dppx) ---------- */
+@media (min-width: 1200px) and (min-resolution: 1.2dppx) and (max-resolution: 1.3dppx) {
+  html { zoom: .8; }
+}
+
+/* ---------- Escala 150% (1.5 dppx) ---------- */
+@media (min-width: 1100px) and (min-resolution: 1.45dppx) and (max-resolution: 1.55dppx) {
+  html { zoom: .6667; }
+}
+
+/* ---------- Escala 175% (1.75 dppx) ---------- */
+@media (min-width: 1000px) and (min-resolution: 1.7dppx) and (max-resolution: 1.8dppx) {
+  html { zoom: .5715; }
+}
+
+/* Pantallas anchas pero bajas sin escala (1366x768, 1280x720...):
+   solo se acorta el hero para que se vean las tarjetas de abajo */
+@media (min-width: 992px) and (max-height: 820px) and (max-resolution: 1.15dppx) {
+  .hero { height: clamp(440px, calc(100svh - 230px), 580px); }
+}
