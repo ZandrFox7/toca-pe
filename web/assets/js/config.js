@@ -8,11 +8,11 @@ const CONFIG = {
   dominio: 'https://toca.pe',
 
   /* WhatsApp: código de país + número, solo dígitos (Perú = 51) */
-  whatsapp: '51978999116',
+  whatsapp: '51967542776',
   whatsappMensaje: 'Hola, quisiera cotizar una página web.',
 
   /* Teléfono para llamadas (como quieres que se vea) */
-  telefono: '+51 987 999 116',
+  telefono: '+51 967 542 776',
 
   /* Correo que se muestra en la web */
   correo: 'hola@toca.pe',
