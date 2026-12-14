@@ -16,10 +16,14 @@ const DEMO_CUENTA = { email: 'demo@pizzeria-demo.pe', clave: 'Demo-mzVqRfMLt9tQ2
 // Es una demo: el panel y la cocina entran solos. Con ?cuenta=1 se muestra el ingreso normal.
 const MODO_DEMO = !!DEMO_CUENTA && !new URLSearchParams(location.search).has('cuenta');
 const DEMO_FALSO = !DEMO_CUENTA && new URLSearchParams(location.search).has('demo') && typeof crearDemo === 'function';
+
+// Direcciones bonitas (/lo-de-moni/7) solo existen donde está netlify.toml (Netlify / carta.toca.pe).
+// En otros sitios (ej. toca.pe/carta en GitHub Pages) se usa index.html?local=...&mesa=...
+const URL_BONITAS = /(^|\.)netlify\.app$|^carta\.toca\.pe$/.test(location.hostname);
 const db = DEMO_FALSO ? crearDemo() : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // Mantiene el modo demo al ir del panel a la cocina y viceversa
 const conDemo = (url) => MODO_DEMO ? url + (url.includes('?') ? '&' : '?') + 'demo=1' : url;
-// La franja del demo va solo en el panel y la cocina (en la carta del cliente estorba)
+// La franja solo va en el panel y la cocina, nunca en la carta del cliente
 if (MODO_DEMO && /(admin|cocina)(\.html)?$/.test(location.pathname)) document.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('div');
   b.className = 'banda-demo';
@@ -28,10 +32,6 @@ if (MODO_DEMO && /(admin|cocina)(\.html)?$/.test(location.pathname)) document.ad
     : 'Demo en vivo: aquí llegan los pedidos que hagas desde la carta. <a href="' + carta + '" target="_blank" rel="noopener">Abrir la carta (mesa 1)</a>';
   document.body.prepend(b);
 });
-
-// Direcciones bonitas (/lo-de-moni/7) solo existen donde está netlify.toml (Netlify / carta.toca.pe).
-// En otros sitios (ej. toca.pe/carta en GitHub Pages) se usa index.html?local=...&mesa=...
-const URL_BONITAS = /(^|\.)netlify\.app$|^carta\.toca\.pe$/.test(location.hostname);
 
 // ---------- Utilidades ----------
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -82,6 +82,12 @@ function mensajeError(err) {
   if (m.includes('Failed to fetch')) return 'Sin conexión. Revisa tu internet.';
   if (m.includes('Invalid login credentials')) return 'Correo o contraseña incorrectos.';
   if (m.includes('Email not confirmed')) return 'Primero confirma tu correo (revisa tu bandeja).';
+  if (m.includes('Plato no disponible')) return 'Uno de tus productos se acaba de agotar.';
+  if (m.includes('ya esta en cocina')) return 'La cocina ya empezó este pedido, así que ya no se puede cambiar ni cancelar.';
+  if (m.includes('Cantidad invalida')) return 'La cantidad debe ser entre 1 y 99.';
+  if (m.includes('Mesa no encontrada')) return 'Esta mesa ya no existe. Escanea de nuevo el QR.';
+  if (m.includes('no tiene platos')) return 'Tu pedido está vacío.';
+  if (m.includes('JWT') || m.includes('permission denied')) return 'Tu sesión venció. Vuelve a entrar.';
   return m;
 }
 
@@ -176,7 +182,8 @@ async function exigirLogin(contenedor, titulo, alEntrar) {
 
 async function salir() {
   await db.auth.signOut();
-  location.reload();
+  if (MODO_DEMO) location.href = location.pathname + '?cuenta=1';
+  else location.reload();
 }
 
 // Locales del usuario que ingresó (normalmente uno)

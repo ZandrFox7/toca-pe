@@ -67,18 +67,21 @@ async function cargarTodo() {
 // Pedidos de hoy + llamadas sin atender
 async function cargarPedidosHoy() {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-  // Se traen las últimas 24 h: así un pedido de las 11:50 p. m. sin cobrar sigue en Caja después de medianoche
-  const desde = new Date(Math.min(hoy.getTime(), Date.now() - 24 * 3600 * 1000));
   const [ped, lla] = await Promise.all([
     db.from('pedidos')
       .select('id, estado, total, nota, metodo_pago, mesa_id, created_at, mesas(numero), pedido_items(nombre_plato, cantidad)')
-      .eq('local_id', A.local.id).gte('created_at', desde.toISOString())
+      .eq('local_id', A.local.id).gte('created_at', hoy.toISOString())
       .order('created_at', { ascending: false }),
     db.from('llamadas').select('id, mesa_id, tipo, metodo_pago, atendida, created_at')
       .eq('local_id', A.local.id).eq('atendida', false).order('created_at', { ascending: true })
   ]);
-  // Del día anterior solo quedan los que siguen abiertos (las ventas de "hoy" no se mezclan)
-  A.pedidos = (ped.data || []).filter((p) => new Date(p.created_at) >= hoy || !['pagado', 'cancelado'].includes(p.estado));
+  // Pedidos de antes de medianoche que siguen abiertos (no se pierden al cambiar el día)
+  const abiertos = await db.from('pedidos')
+    .select('id, estado, total, nota, metodo_pago, mesa_id, created_at, mesas(numero), pedido_items(nombre_plato, cantidad)')
+    .eq('local_id', A.local.id).in('estado', ['nuevo', 'preparando', 'listo', 'entregado']);
+  const deHoy = ped.data || [];
+  const viejos = (abiertos.data || []).filter((p) => !deHoy.some((x) => x.id === p.id));
+  A.pedidos = [...deHoy, ...viejos];
   A.llamadas = lla.data || [];
 }
 
@@ -116,7 +119,7 @@ function avisoLlamada(l) {
   setTimeout(() => el.remove(), 9000);
 }
 
-// En Netlify: https://carta.toca.pe/lo-de-moni/7 · En otros sitios (toca.pe/carta, la compu): index.html?local=...&mesa=...
+// En Netlify: https://carta.toca.pe/lo-de-moni/7 · En la compu (file://): index.html?local=...&mesa=...
 const urlCarta = (mesa) => !URL_BONITAS
   ? new URL(`index.html?local=${A.local.slug}${mesa ? '&mesa=' + mesa : ''}`, location.href).href
   : `${location.origin}/${A.local.slug}${mesa ? '/' + mesa : ''}`;
@@ -147,9 +150,6 @@ function pintarPestanas() {
   const n = A.llamadas.length;
   const nav = $('#pestanas');
   if (nav) nav.innerHTML = SECCIONES.map(([id, t]) => `<button type="button" data-sec="${id}" class="${A.seccion === id ? 'activo' : ''}">${t}${id === 'sala' && n ? ` <i class="globo">${n}</i>` : ''}</button>`).join('');
-  // En el celular la fila se desliza: la pestaña activa siempre a la vista
-  const act = nav?.querySelector('.activo');
-  if (act && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = act.offsetLeft - 18;
 }
 
 app.addEventListener('click', async (e) => {
@@ -182,7 +182,7 @@ function resumen() {
   const pendientes = [
     ...A.llamadas.map((l) => `<div class="pendiente ${l.tipo}"><span class="pend-mesa">${numMesa(l.mesa_id)}</span>
       <span class="pend-txt"><b>${l.tipo === 'cuenta' ? 'Pide la cuenta' : 'Llama al mozo'}</b><small>${l.tipo === 'cuenta' && l.metodo_pago ? 'Paga con ' + METODOS[l.metodo_pago] + ' · ' : ''}desde las ${hora(l.created_at)}</small></span>
-      ${l.tipo === 'cuenta' && activos().some((p) => p.mesa_id === l.mesa_id) ? `<button class="btn btn-chico btn-primario" data-acc="irCaja" data-id="${l.mesa_id}">Cobrar</button>` : `<button class="btn btn-chico btn-borde" data-acc="atender" data-id="${l.mesa_id}">Ya fui</button>`}</div>`),
+      ${l.tipo === 'cuenta' ? `<button class="btn btn-chico btn-primario" data-acc="irCaja" data-id="${l.mesa_id}">Cobrar</button>` : `<button class="btn btn-chico btn-borde" data-acc="atender" data-id="${l.mesa_id}">Ya fui</button>`}</div>`),
     ...tarde.map((p) => `<div class="pendiente tarde"><span class="pend-mesa">${p.mesas?.numero ?? '—'}</span>
       <span class="pend-txt"><b>Pedido demorado</b><small>${Math.floor((Date.now() - new Date(p.created_at)) / 60000)} min · ${ETIQUETA_ESTADO[p.estado][0]}</small></span>
       <a class="btn btn-chico btn-borde" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Ver cocina</a></div>`)
@@ -281,6 +281,7 @@ function caja() {
         <div class="linea"><b class="mesa-n">Mesa ${numMesa(mid)}</b>${pide ? `<span class="estado-mesa">Pide cuenta · ${METODOS[pide.metodo_pago] || ''}</span>` : ''}</div>
         <p class="pequeno texto-gris">${ped.flatMap((p) => p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre_plato)}`).join(' · ')}</p>
         <p class="mesa-total">${soles(t)}</p>
+        ${ped.some((p) => ['nuevo', 'preparando'].includes(p.estado)) ? '<p class="pequeno" style="color:#FFD394">Tiene pedidos en cocina. Cobra cuando estén listos.</p>' : ''}
         <p class="kicker">Cobrar con</p>
         <div class="acciones">${Object.entries(METODOS).map(([k, tx]) => `<button class="btn btn-chico ${pide?.metodo_pago === k ? 'btn-primario' : 'btn-borde'}" data-acc="cobrar" data-id="${mid}" data-m="${k}">${tx}</button>`).join('')}</div>
       </div>`;
@@ -362,8 +363,6 @@ function formPlato(p = {}) {
   f.foto.onchange = () => { const a = f.foto.files[0]; if (a) $('#vista-foto').innerHTML = `<img src="${URL.createObjectURL(a)}" alt="" style="width:100%;height:100%;object-fit:cover">`; };
   f.onsubmit = async (e) => {
     e.preventDefault();
-    if (!f.nombre.value.trim()) return toast('Escribe el nombre del plato');
-    if (f.precio_grande.value && Number(f.precio_grande.value) <= Number(f.precio.value)) return toast('El precio grande debe ser mayor que el normal');
     const btn = f.querySelector('.btn-primario'); btn.disabled = true; btn.textContent = 'Guardando…';
     try {
       const datos = {
@@ -425,8 +424,6 @@ app.addEventListener('submit', async (e) => {
   if (e.target.id === 'f-cat') {
     e.preventDefault();
     const nombre = e.target.nombre.value.trim();
-    if (!nombre) return toast('Escribe el nombre de la categoría');
-    if (A.categorias.some((c) => c.nombre.toLowerCase() === nombre.toLowerCase())) return toast('Ya tienes una categoría con ese nombre');
     const orden = A.categorias.length ? Math.max(...A.categorias.map((c) => c.orden)) + 1 : 0;
     const { error } = await db.from('categorias').insert({ nombre, orden, local_id: A.local.id });
     if (error) return toast(mensajeError(error));
@@ -448,9 +445,8 @@ app.addEventListener('focusout', async (e) => {
   if (t.dataset.orden || t.dataset.nombrecat) {
     const id = t.dataset.orden || t.dataset.nombrecat;
     const cambio = t.dataset.orden ? { orden: Number(t.value) || 0 } : { nombre: t.value.trim() };
+    if (cambio.nombre === '') return;
     const c = A.categorias.find((x) => x.id === id);
-    if (!c) return;
-    if (cambio.nombre === '') { t.value = c.nombre; return toast('El nombre no puede quedar vacío'); }
     if (c[Object.keys(cambio)[0]] === Object.values(cambio)[0]) return;
     const { error } = await db.from('categorias').update(cambio).eq('id', id);
     if (error) return toast(mensajeError(error));
@@ -543,11 +539,10 @@ const acciones = {
   cobrar: (mesaId, b) => {
     const metodo = b.dataset.m;
     const ped = activos().filter((p) => p.mesa_id === mesaId);
+    const enCocina = ped.filter((p) => ['nuevo', 'preparando'].includes(p.estado));
+    if (enCocina.length) return toast(`La mesa ${numMesa(mesaId)} tiene ${enCocina.length} pedido(s) en cocina. Cobra cuando estén listos, o anúlalos en Movimientos.`, 5000);
     const t = ped.reduce((a, p) => a + Number(p.total), 0);
-    // Un pedido cobrado sale de la cocina: si todavía no se sirvió, se avisa para que no se pierda
-    const enCocina = ped.filter((p) => ['nuevo', 'preparando', 'listo'].includes(p.estado)).length;
-    const ojo = enCocina ? ` Ojo: ${enCocina === 1 ? '1 pedido sigue' : enCocina + ' pedidos siguen'} en cocina sin servir y ${enCocina === 1 ? 'saldrá' : 'saldrán'} de la pantalla de cocina.` : '';
-    confirmar(`¿Cobrar ${soles(t)} a la mesa ${numMesa(mesaId)}?`, `Se marca como pagado con ${METODOS[metodo]} y la mesa queda libre.${ojo}`, 'Sí, cobrar', async () => {
+    confirmar(`¿Cobrar ${soles(t)} a la mesa ${numMesa(mesaId)}?`, `Se marca como pagado con ${METODOS[metodo]} y la mesa queda libre.`, 'Sí, cobrar', async () => {
       const { error } = await db.from('pedidos').update({ estado: 'pagado', metodo_pago: metodo }).in('id', ped.map((p) => p.id));
       if (error) return toast(mensajeError(error));
       const ids = A.llamadas.filter((l) => l.mesa_id === mesaId).map((l) => l.id);
@@ -592,7 +587,6 @@ const acciones = {
   },
   borrarMesa: (id) => {
     const m = A.mesas.find((x) => x.id === id);
-    if (activos().some((p) => p.mesa_id === id)) return toast(`La mesa ${m.numero} tiene pedidos sin cobrar. Cóbralos o anúlalos antes de borrarla.`, 4500);
     confirmar(`¿Borrar la mesa ${m.numero}?`, 'Su QR dejará de servir para pedir.', 'Sí, borrar', async () => {
       const { error } = await db.from('mesas').delete().eq('id', id);
       if (error) return toast(mensajeError(error));

@@ -881,89 +881,13 @@ th { font-size: 12px; letter-spacing: .08em; }
 .aviso-llamada.cuenta .pend-mesa { background: var(--rojo-osc); color: #fff; }
 .mini-ticket .btn { margin-top: 6px; align-self: flex-start; }
 
-/* Filtros de la carta: al elegir una categoría solo se ve esa,
-   y en pantallas anchas sus platos se reparten en columnas */
-.columnas.filtrada { grid-template-columns: 1fr; }
-.columnas.filtrada .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); column-gap: 64px; }
-.columnas.filtrada .lista .item:last-child::after { opacity: 1; }
-.seccion.filtro-entra .item { animation: entra .45s var(--facil) both; animation-delay: calc(var(--i, 0) * .04s); }
-.tab[aria-pressed="true"] { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+/* Cocina: tachar productos hechos */
+.items-ticket li[data-tachar] { cursor: pointer; border-radius: 8px; transition: background-color var(--rapido) var(--facil), opacity var(--rapido) var(--facil); }
+.items-ticket li[data-tachar]:hover { background: rgba(30, 22, 19, .05); }
+.items-ticket li.hecho { opacity: .45; }
+.items-ticket li.hecho .nombre { text-decoration: line-through; text-decoration-thickness: 2px; }
+.items-ticket li.hecho .cant { background: #1F7A4A; }
 
-/* Carrito: cantidad y "Quitar" bajan de línea si no entran (celulares chicos) */
-.renglon .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
-.renglon:has(.controles) { align-items: start; }
-.renglon:has(.controles) .precio { padding-top: 2px; }
-.renglon:has(.controles) .item-foto { margin-top: 2px; }
-
-/* La campanita no tapa el final de la página */
-body:has(.campana) .pagina { padding-bottom: 120px; }
-
-/* Franja del demo: más compacta en el celular */
-@media (max-width: 520px) { .banda-demo { font-size: 10.5px; letter-spacing: .04em; padding: 7px 12px; } .banda-demo a { display: inline-block; margin-left: 4px; } }
-
-/* Panel en el celular: pestañas en una sola fila que se desliza (no 3 filas) */
-@media (max-width: 700px) {
-  .ops-tabs { flex-wrap: nowrap; overflow-x: auto; scroll-padding: 0 18px;
-    -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
-    mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent); }
-}
-
-/* Cocina en tablet: "Mesa 2" y el número de pedido en una sola línea, el sello no los tapa */
-.ticket.papel .arriba-ticket > div:first-child { min-width: 0; }
-.ticket.papel .mesa { white-space: nowrap; font-size: clamp(30px, 3.6vw, 40px); }
-.ticket.papel .meta { white-space: nowrap; }
-
-/* Filtros 100% responsivos: en celular y tablet se acomodan en filas,
-   ningún botón queda cortado ni escondido a un costado */
-@media (max-width: 900px) {
-  .tabs { flex-wrap: wrap; overflow: visible; gap: 8px; margin: 0; padding: 10px 0 12px; background: linear-gradient(var(--fondo) 85%, transparent); }
-  .tab { min-height: 40px; padding: 0 14px; font-size: 14px; }
-}
-@media (max-width: 360px) {
-  .tabs { gap: 6px; }
-  .tab { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
-}
-/* Celular: cuadrícula pareja de 2 columnas, botones del mismo ancho y fáciles de tocar */
-@media (max-width: 520px) {
-  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .tab { min-height: 44px; padding: 0 10px; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tab.activo, .tab[aria-pressed="true"] { font-weight: 700; }
-}
-
-/* Filtros v3: siempre en filas (nunca se arrastran), un poco más chicos,
-   y en el celular se recortan a 3 filas con "+N más" */
-.tabs { flex-wrap: wrap; overflow: visible; gap: 8px; }
-.tab { min-height: 40px; padding: 0 15px; font-size: 14px; }
-.tab-mas { border-style: dashed; color: var(--texto); }
-.tabs.abiertas { position: static; }
-@media (min-width: 521px) { .tab-mas { display: none; } }
-@media (max-width: 520px) {
-  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .tab { min-height: 40px; padding: 0 10px; font-size: 13.5px; }
-  .tabs:not(.abiertas) .tab.extra { display: none; }
-}
-
-/* Cuenta de la mesa: cada pedido por separado (igual que en la cocina) */
-.grupo-pedido { padding-top: 14px; }
-.grupo-pedido + .grupo-pedido { margin-top: 6px; border-top: 1px dashed var(--linea-fuerte); }
-.grupo-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
-.grupo-cab > span:first-of-type { font-family: var(--mono); font-size: 12px; color: var(--texto-3); }
-.grupo-cab .sello { margin-left: auto; }
-.grupo-nota { font-size: 14px; color: #FFD394; padding-bottom: 6px; }
-.grupo-acc { padding: 4px 0 10px; }
-.grupo-acc .btn { flex: 1 1 140px; min-height: 42px; }
-@media (max-width: 420px) { .panel-cab h2 { font-size: 21px; white-space: nowrap; } }
-
-/* Varios pedidos de la misma mesa en camino */
-.en-curso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 12px; background: var(--superficie-2); font-size: 14px; }
-.en-curso b { flex-basis: 100%; }
-.en-curso > span { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--texto-2); }
-.flotante.claro .sello { max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
-.aviso.ok span { line-height: 1.4; }
-.ticket.papel .misma-mesa { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: var(--tinta); color: var(--papel); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
-
-/* Cocina: aviso de pedido cambiado y "Deshacer" */
-.ticket.papel .cambio-aviso { display: flex; gap: 6px; align-items: center; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #C2341C; color: #fff; font-weight: 700; font-size: 15px; }
-.deshacer-flotante { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px; background: var(--texto); color: var(--fondo); font-weight: 700; box-shadow: var(--sombra); animation: entra .35s var(--facil) both; }
-.deshacer-flotante button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--rojo-osc); color: #fff; font-weight: 700; }
-.pagina .aviso svg { flex-shrink: 0; }
+/* Detalle de la cuenta de la mesa */
+.detalle-cuenta { margin-top: 12px; text-align: left; }
+.detalle-cuenta summary { cursor: pointer; display: inline-flex; min-height: 44px; align-items: center; color: var(--texto-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
