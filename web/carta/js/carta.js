@@ -21,7 +21,7 @@ function leerDireccion() {
   }
   // Es una demo: si no hay QR que escanear, entra directo a la Pizzería Demo, mesa 1
   if (!slug) slug = LOCAL_DEMO;
-  if (!mesa) mesa = MESA_DEMO;
+  if (!mesa && slug === LOCAL_DEMO) mesa = MESA_DEMO;
   return { slug, mesaNum: mesa ? parseInt(mesa, 10) : null };
 }
 
@@ -208,6 +208,15 @@ async function verMesa() {
 const esMio = (p) => !!(p && p.id);
 const numDe = (p) => p.num ?? numPedido(p.id);
 const claveDe = (p) => p.id || 'mesa-' + p.num + '-' + p.created_at;
+// Pedidos que todavía no llegan a la mesa (para avisar cuando hay más de uno en camino)
+const enCurso = () => pedidosActivos().filter((p) => ['nuevo', 'preparando', 'listo'].includes(p.estado));
+// Mi pedido que la cocina todavía NO empezó: lo nuevo se le suma (una sola comanda en cocina).
+// Si algún plato de ese pedido ya no está en la carta, no se mezcla (para no perderlo) y va como pedido aparte.
+function pedidoParaSumar() {
+  const p = pedidosActivos().filter((x) => esMio(x) && x.estado === 'nuevo').pop();
+  if (!p || !(p.items || []).length || !p.items.every((i) => i.plato_id && platoPorId(i.plato_id))) return null;
+  return p;
+}
 // Ordenados del más antiguo al más nuevo (como en la cocina)
 const pedidosActivos = () => [...S.pedidos.map((id) => S.datosPedidos[id]), ...(S.deMesa || [])].filter((p) => p && p.estado !== 'cancelado' && ESTADOS[p.estado])
   .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -280,6 +289,9 @@ function barraNav() {
 function pastillaPedido() {
   const n = cuentaCarrito();
   const ult = ultimoPedido();
+  if (!n && enCurso().length > 1) {
+    return `<button class="pastilla pastilla-pedido estado-ambar" data-acc="ir" data-p="pedido"><span class="punto"></span>${enCurso().length} en curso</button>`;
+  }
   if (!n && ult && ult.estado !== 'pagado') {
     const E = ESTADOS[ult.estado];
     return `<button class="pastilla pastilla-pedido estado-${E.color || 'ambar'}" data-acc="ir" data-p="pedido"><span class="punto"></span>${E.sello}</button>`;
@@ -354,7 +366,7 @@ function vistaCarta() {
   if (!S.platos.length) return `<div class="vacio-total"><h1>La carta está vacía</h1><p>Vuelve en un ratito.</p></div>`;
   return `${portada()}
     <main class="carta contenedor" id="carta">
-      ${S.mesa ? '' : `<p class="aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
+      ${S.mesa ? '' : mesaNum ? `<p class="aviso aviso-mesa">${ICONOS.alerta}<span>La mesa ${esc(String(mesaNum))} no existe en este local. <b>Pide ayuda al mozo para hacer tu pedido.</b></span></p>` : `<p class="aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
       <h2 class="titulo-carta">La carta</h2>
       ${filtros()}
       <div class="columnas ${S.cat ? 'filtrada' : ''}">${S.categorias.map((c) => `<section class="seccion" id="cat-${c.id}" aria-labelledby="t-${c.id}" ${S.cat && S.cat !== c.id ? 'hidden' : ''}>
@@ -399,6 +411,10 @@ function barraPedido() {
     return `<div class="barra-abajo"><button class="flotante" data-acc="ir" data-p="carrito">
       <i>${cuenta}</i><span><b>${S.editando ? 'Volver a mi pedido' : 'Ver mi pedido'}</b><small>${cuenta === 1 ? '1 producto' : cuenta + ' productos'}</small></span>
       <strong>${soles(totalCarrito())}</strong></button></div>`;
+  }
+  if (enCurso().length > 1) {
+    return `<div class="barra-abajo"><button class="flotante claro" data-acc="ir" data-p="pedido">
+      <span><b>${enCurso().length} pedidos en camino</b><small>Toca para ver cómo va cada uno</small></span><span class="sello">${enCurso().map((p) => ESTADOS[p.estado].sello).join(' · ')}</span></button></div>`;
   }
   if (ult) {
     const E = ESTADOS[ult.estado];
@@ -447,6 +463,7 @@ function vistaCarrito() {
     <p class="kicker rojo">${S.mesa ? 'Mesa ' + S.mesa.numero : 'Tu pedido'}</p>
     <h1 class="titulo-pagina">${S.editando ? 'Cambiar mi pedido' : 'Tu pedido'}</h1>
     ${S.editando ? `<p class="aviso">Estás cambiando el pedido N° ${numPedido(S.editando)}. La cocina todavía no lo empezó.</p>` : ''}
+    ${!S.editando && cuenta && pedidoParaSumar() ? `<p class="aviso ok">${ICONOS.checkChico}<span>Tu pedido N° ${numDe(pedidoParaSumar())} aún no entra al horno: esto se le suma y la cocina lo prepara todo junto.</span></p>` : ''}
     ${cuenta ? `<div class="panel"><ul class="lineas">${renglones}</ul>
         <div class="comanda-total"><span>Total</span><span>${soles(totalCarrito())}</span></div></div>`
       : `<p class="vacio">Todavía no agregaste nada. <a href="#" data-acc="ir" data-p="carta">Ver la carta</a></p>`}
@@ -454,7 +471,7 @@ function vistaCarrito() {
     <label class="campo">Nota para todo el pedido <span class="ayuda">Opcional. Ej: traer las bebidas primero</span>
       <input id="notaPedido" maxlength="500" value="${esc(S.notaPedido)}"></label>
     <button class="btn btn-primario btn-grande" data-acc="enviar" ${cuenta && !S.enviando ? '' : 'disabled'}>
-      ${S.enviando ? 'Enviando…' : S.editando ? 'Guardar cambios' : 'Enviar a cocina'}</button>
+      ${S.enviando ? 'Enviando…' : S.editando ? 'Guardar cambios' : pedidoParaSumar() ? 'Sumar a mi pedido N° ' + numDe(pedidoParaSumar()) : 'Enviar a cocina'}</button>
     <p class="pequeno texto-gris centro">Llega directo a la cocina con tu número de mesa. Pagas al final.</p>
   </main>`;
 }
@@ -475,6 +492,7 @@ function vistaPedido() {
       <span class="estado-grande ${E.color} ${animar ? 'nuevo-sello' : ''}">${E.sello}</span>
       <p class="estado-texto">${E.texto}</p>
       <ol class="pasos" aria-label="Avance del pedido">${pasos}</ol>
+      ${enCurso().length > 1 ? `<div class="en-curso"><b>${enCurso().length} pedidos en camino:</b>${enCurso().map((x) => `<span>N° ${numDe(x)} <span class="sello ${ESTADOS[x.estado].color}">${ESTADOS[x.estado].sello}</span></span>`).join('')}</div>` : ''}
       ${puedePagar ? `<button class="btn ${p.estado === 'nuevo' ? 'btn-borde' : 'btn-primario'} btn-grande" data-acc="ir" data-p="pago">Pedir la cuenta</button>` : ''}
       ${p.estado === 'pagado' ? `<button class="btn btn-primario btn-grande" data-acc="ir" data-p="resena">Calificar mi visita</button>` : ''}
     </section>
@@ -500,6 +518,7 @@ function vistaPago() {
     <p class="kicker rojo">Mesa ${S.mesa?.numero ?? ''}</p>
     <h1 class="titulo-pagina">Pedir la cuenta</h1>
     <div class="panel centro"><p class="kicker">Total a pagar</p><p class="pago-total">${soles(total)}</p></div>
+    ${enCurso().length ? `<p class="aviso">${ICONOS.alerta}<span>Ojo: ${enCurso().length === 1 ? 'tienes 1 pedido que todavía no llega' : 'tienes ' + enCurso().length + ' pedidos que todavía no llegan'} a tu mesa. Igual puedes pedir la cuenta.</span></p>` : ''}
     <p class="kicker">¿Cómo vas a pagar?</p>
     <div class="metodos grande">${Object.entries(METODOS).map(([k, t]) => `<button class="metodo ${S.metodo === k ? 'activo' : ''}" data-acc="metodo" data-m="${k}" aria-pressed="${S.metodo === k}">${ICONOS['pago_' + k]}${t}</button>`).join('')}</div>
     ${S.metodo === 'yape' && L.qr_yape_url ? `<div class="panel centro qr-pago"><img src="${esc(L.qr_yape_url)}" alt="Código QR para pagar a ${esc(L.nombre)}"><p>Escanea y paga ${soles(total)}. Luego muestra la constancia al mozo.</p></div>` : ''}
@@ -596,14 +615,14 @@ app.addEventListener('click', async (e) => {
     case 'agregar': {
       const nota = S.nota.trim();
       const ya = S.carrito.find((c) => c.plato_id === S.sel.id && c.tamano === S.tamano && c.nota === nota);
-      if (ya) ya.cantidad += S.cant; else S.carrito.push({ plato_id: S.sel.id, tamano: S.tamano, cantidad: S.cant, nota });
+      if (ya) ya.cantidad = Math.min(99, ya.cantidad + S.cant); else S.carrito.push({ plato_id: S.sel.id, tamano: S.tamano, cantidad: S.cant, nota });
       guardar();
       toast(`Agregado: ${S.cant} × ${S.sel.nombre}${S.tamano === 'grande' ? ' grande' : ''}`);
       S.sel = null;
       if (S.editando) S.pantalla = 'carrito';
       break;
     }
-    case 'cmas': S.carrito[i].cantidad++; guardar(); break;
+    case 'cmas': if (S.carrito[i].cantidad >= 99) { toast('Máximo 99 por producto'); break; } S.carrito[i].cantidad++; guardar(); break;
     case 'cmenos': S.carrito[i].cantidad--; if (S.carrito[i].cantidad < 1) S.carrito.splice(i, 1); guardar(); break;
     case 'quitar': S.carrito.splice(i, 1); guardar(); break;
     case 'enviar': await enviarPedido(); return;
@@ -624,7 +643,7 @@ app.addEventListener('click', async (e) => {
     case 'cancelar': {
       const { error } = await db.rpc('cancelar_pedido', { p_pedido_id: S.confirmarCancelar });
       S.confirmarCancelar = null;
-      if (error) toast(mensajeError(error));
+      if (error) toast('La cocina ya empezó tu pedido, ya no se puede cancelar. Habla con el mozo.', 4500);
       await refrescarPedidos();
       if (!error) S.pantalla = 'cancelado';
       break;
@@ -634,6 +653,7 @@ app.addEventListener('click', async (e) => {
     case 'metodo': S.metodo = b.dataset.m; break;
     case 'llamar': {
       const tipo = b.dataset.t;
+      if (S.avisos[tipo] && Date.now() - new Date(S.avisos[tipo]) < 60000) { toast('Ya avisamos hace un momento. El mozo ya viene 🙌'); return; }
       b.disabled = true;
       const { error } = await db.rpc('llamar', { p_mesa_id: S.mesa.id, p_tipo: tipo, p_metodo: tipo === 'cuenta' ? S.metodo : null });
       if (error) { toast(mensajeError(error), 4000); b.disabled = false; return; }
@@ -663,25 +683,67 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && (S.sel || S.menuMozo || S.confirmarCancelar)) { S.sel = null; S.menuMozo = false; S.confirmarCancelar = null; render(); }
 });
 
+// Si el envío falla, se averigua por qué y se arregla lo que se pueda (en vez de solo mostrar un error)
+async function revisarFallo(error, editando) {
+  try {
+    // ¿Se agotó o se borró algo? Se recarga la carta y se quita del carrito
+    const { data } = await db.from('platos').select('*').eq('local_id', S.local.id).order('orden').order('nombre');
+    if (data) {
+      S.platos = data;
+      const antes = S.carrito.length;
+      S.carrito = S.carrito.filter((c) => platoPorId(c.plato_id));
+      S.carrito.forEach((c) => { if (c.tamano === 'grande' && !platoPorId(c.plato_id).precio_grande) c.tamano = 'normal'; });
+      guardar();
+      if (S.carrito.length < antes) return toast('Algo de tu pedido se agotó y lo quitamos. Revisa y vuelve a enviar.', 5000);
+    }
+    // ¿La cocina empezó el pedido que estabas cambiando? Ya no se puede cambiar
+    if (editando) {
+      await refrescarPedidos();
+      if (S.datosPedidos[editando]?.estado !== 'nuevo') {
+        S.editando = null; S.carrito = S.carritoAparte || []; S.carritoAparte = null; guardar(); S.pantalla = 'pedido';
+        return toast('La cocina ya empezó ese pedido, así que ya no se puede cambiar. Pide lo que falte como pedido nuevo.', 5500);
+      }
+    }
+  } catch (_) { /* sin internet */ }
+  toast(mensajeError(error) + ' Tu pedido sigue aquí, vuelve a intentar.', 5000);
+}
+
 async function enviarPedido() {
   if (!S.mesa || !S.carrito.length || S.enviando) return;
   S.enviando = true; render();
   const items = S.carrito.map((c) => ({ plato_id: c.plato_id, cantidad: c.cantidad, tamano: c.tamano || 'normal', nota: c.nota || null }));
   const nota = S.notaPedido.trim() || null;
   const editando = S.editando;
-  let error;
+  let error, sumado = null;
   try {
     if (editando) {
       ({ error } = await db.rpc('actualizar_pedido', { p_pedido_id: editando, p_items: items, p_nota: nota }));
     } else {
-      const r = await db.rpc('crear_pedido', { p_mesa_id: S.mesa.id, p_items: items, p_nota: nota });
-      error = r.error;
-      if (!error) S.pedidos.push(r.data);
+      // ¿Tengo un pedido que la cocina aún no empezó? Lo nuevo se le suma (una sola comanda).
+      const pend = pedidoParaSumar();
+      if (pend) {
+        const juntos = [];
+        const sumar = (x) => {
+          const ya = juntos.find((j) => j.plato_id === x.plato_id && j.tamano === x.tamano && (j.nota || '') === (x.nota || ''));
+          if (ya) ya.cantidad += x.cantidad; else juntos.push({ ...x });
+        };
+        pend.items.forEach((i) => sumar({ plato_id: i.plato_id, cantidad: i.cantidad, tamano: / \(grande\)$/.test(i.nombre) ? 'grande' : 'normal', nota: i.nota || null }));
+        items.forEach(sumar);
+        const notaJunta = [pend.nota, nota].filter(Boolean).join(' · ') || null;
+        const r = await db.rpc('actualizar_pedido', { p_pedido_id: pend.id, p_items: juntos, p_nota: notaJunta });
+        if (!r.error) sumado = pend;
+        // Si justo la cocina lo empezó (ya no se puede cambiar), va como pedido aparte
+      }
+      if (!sumado) {
+        const r = await db.rpc('crear_pedido', { p_mesa_id: S.mesa.id, p_items: items, p_nota: nota });
+        error = r.error;
+        if (!error) S.pedidos.push(r.data);
+      }
     }
   } catch (err) { error = err; }
   S.enviando = false;
-  if (error) { toast(mensajeError(error), 4000); render(); return; }
-  toast(editando ? 'Cambios guardados' : '¡Pedido enviado a cocina!');
+  if (error) { await revisarFallo(error, editando); render(); return; }
+  toast(editando ? 'Cambios guardados' : sumado ? `Sumado a tu pedido N° ${numDe(sumado)}` : '¡Pedido enviado a cocina!');
   // Al terminar de editar vuelve lo que tenías en el carrito sin enviar
   S.carrito = editando ? (S.carritoAparte || []) : []; S.carritoAparte = null;
   S.notaPedido = ''; S.editando = null;

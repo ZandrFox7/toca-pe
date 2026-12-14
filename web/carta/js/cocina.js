@@ -95,6 +95,12 @@ async function cargarPedidos() {
 
   // ¿Llegó algún pedido nuevo? → sonido
   const nuevos = data.filter((p) => p.estado === 'nuevo' && !C.vistos.has(p.id));
+  const firma = (p) => (p.pedido_items || []).map((i) => i.cantidad + i.nombre_plato + (i.nota || '')).sort().join('|') + (p.nota || '');
+  C.firmas = C.firmas || {};
+  const cambiados = data.filter((p) => p.estado === 'nuevo' && C.firmas[p.id] != null && C.firmas[p.id] !== firma(p));
+  if (cambiados.length && !nuevos.length && !C.primeraCarga && C.sonido) pitido();
+  C.cambiados = new Set([...(C.cambiados || []), ...cambiados.map((p) => p.id)]);
+  data.forEach((p) => { C.firmas[p.id] = firma(p); });
   if (nuevos.length && !C.primeraCarga && C.sonido) pitido();
   data.forEach((p) => C.vistos.add(p.id));
   const recienLlegados = C.primeraCarga ? new Set() : new Set(nuevos.map((p) => p.id));
@@ -142,6 +148,14 @@ function pintarTablero(recienLlegados = new Set()) {
   document.title = (n ? `(${n}) ` : '') + 'Cocina · ' + C.local.nombre;
 }
 
+// Si la mesa tiene más de un pedido en cocina, se avisa en cada comanda para servirlos coordinados
+function otrosDeMesa(p) {
+  const deMesa = C.pedidos.filter((x) => x.mesas?.numero === p.mesas?.numero && p.mesas?.numero != null)
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  if (deMesa.length < 2) return '';
+  return `<p class="misma-mesa">${deMesa.indexOf(p) + 1}° de ${deMesa.length} pedidos de esta mesa</p>`;
+}
+
 function comanda(p, et, nueva) {
   const t = tiempo(p);
   const items = (p.pedido_items || []).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -149,10 +163,11 @@ function comanda(p, et, nueva) {
   return `<article class="ticket papel tono-${et.tono} ${nueva ? 'llega' : ''} ${et.id === 'nuevo' ? 'sin-empezar' : ''}">
     <div class="arriba-ticket">
       <div><p class="mesa">Mesa ${p.mesas?.numero ?? '—'}</p>
-        <p class="meta">Pedido ${numPedido(p.id)} · ${hora(p.created_at)}</p></div>
+        <p class="meta">Pedido ${numPedido(p.id)} · ${hora(p.created_at)}</p>${otrosDeMesa(p)}</div>
       <span class="timer ${t.clase}" data-timer="${p.id}">${ICONOS.reloj}<span>${t.txt}</span></span>
     </div>
     <span class="sello-etapa">${et.sello}</span>
+    ${et.id === 'nuevo' && C.cambiados?.has(p.id) ? `<p class="cambio-aviso">${ICONOS.alerta}<span>El cliente cambió este pedido</span></p>` : ''}
     ${p.nota ? `<p class="nota-pedido">${ICONOS.alerta}<span>${esc(p.nota)}</span></p>` : ''}
     <ul class="items-ticket">${items.map((i) => `<li><span class="cant">${i.cantidad}</span><span class="nombre">${esc(i.nombre_plato.replace(/ \(grande\)$/, ''))}${grande(i.nombre_plato) ? ' <em>GRANDE</em>' : ''}</span>
       ${i.nota ? `<span class="nota">${esc(i.nota)}</span>` : ''}</li>`).join('')}</ul>
@@ -190,7 +205,7 @@ app.addEventListener('click', async (e) => {
   if (p) p.estado = estado;
   C.pedidos = C.pedidos.filter((x) => ['nuevo', 'preparando', 'listo'].includes(x.estado));
   pintarTablero();
-  if (estado === 'entregado') toast(`Mesa ${p?.mesas?.numero ?? ''} servida`);
+  if (estado === 'entregado') deshacerServido(id, p);
   if (sonidoBloqueado()) pintarCabecera();
 });
 
@@ -211,4 +226,20 @@ function pitido() {
       o.stop(_audio.currentTime + retraso + 0.3);
     });
   } catch (_) { /* sin sonido */ }
+}
+
+// "Ya se sirvió" sale de la pantalla: por si fue un toque por error, se puede deshacer 8 segundos
+function deshacerServido(id, p) {
+  $('#deshacer-servido')?.remove();
+  const d = document.createElement('div');
+  d.id = 'deshacer-servido'; d.className = 'deshacer-flotante'; d.setAttribute('role', 'status');
+  d.innerHTML = `<span>Mesa ${p?.mesas?.numero ?? ''} servida</span><button type="button">Deshacer</button>`;
+  document.body.appendChild(d);
+  const quitar = setTimeout(() => d.remove(), 8000);
+  d.querySelector('button').onclick = async () => {
+    clearTimeout(quitar); d.remove();
+    const { error } = await db.from('pedidos').update({ estado: 'listo' }).eq('id', id);
+    if (error) return toast(mensajeError(error));
+    await cargarPedidos(); toast('Listo, volvió a "Para servir"');
+  };
 }

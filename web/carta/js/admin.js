@@ -67,15 +67,18 @@ async function cargarTodo() {
 // Pedidos de hoy + llamadas sin atender
 async function cargarPedidosHoy() {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  // Se traen las últimas 24 h: así un pedido de las 11:50 p. m. sin cobrar sigue en Caja después de medianoche
+  const desde = new Date(Math.min(hoy.getTime(), Date.now() - 24 * 3600 * 1000));
   const [ped, lla] = await Promise.all([
     db.from('pedidos')
       .select('id, estado, total, nota, metodo_pago, mesa_id, created_at, mesas(numero), pedido_items(nombre_plato, cantidad)')
-      .eq('local_id', A.local.id).gte('created_at', hoy.toISOString())
+      .eq('local_id', A.local.id).gte('created_at', desde.toISOString())
       .order('created_at', { ascending: false }),
     db.from('llamadas').select('id, mesa_id, tipo, metodo_pago, atendida, created_at')
       .eq('local_id', A.local.id).eq('atendida', false).order('created_at', { ascending: true })
   ]);
-  A.pedidos = ped.data || [];
+  // Del día anterior solo quedan los que siguen abiertos (las ventas de "hoy" no se mezclan)
+  A.pedidos = (ped.data || []).filter((p) => new Date(p.created_at) >= hoy || !['pagado', 'cancelado'].includes(p.estado));
   A.llamadas = lla.data || [];
 }
 
@@ -359,6 +362,8 @@ function formPlato(p = {}) {
   f.foto.onchange = () => { const a = f.foto.files[0]; if (a) $('#vista-foto').innerHTML = `<img src="${URL.createObjectURL(a)}" alt="" style="width:100%;height:100%;object-fit:cover">`; };
   f.onsubmit = async (e) => {
     e.preventDefault();
+    if (!f.nombre.value.trim()) return toast('Escribe el nombre del plato');
+    if (f.precio_grande.value && Number(f.precio_grande.value) <= Number(f.precio.value)) return toast('El precio grande debe ser mayor que el normal');
     const btn = f.querySelector('.btn-primario'); btn.disabled = true; btn.textContent = 'Guardando…';
     try {
       const datos = {
@@ -420,6 +425,8 @@ app.addEventListener('submit', async (e) => {
   if (e.target.id === 'f-cat') {
     e.preventDefault();
     const nombre = e.target.nombre.value.trim();
+    if (!nombre) return toast('Escribe el nombre de la categoría');
+    if (A.categorias.some((c) => c.nombre.toLowerCase() === nombre.toLowerCase())) return toast('Ya tienes una categoría con ese nombre');
     const orden = A.categorias.length ? Math.max(...A.categorias.map((c) => c.orden)) + 1 : 0;
     const { error } = await db.from('categorias').insert({ nombre, orden, local_id: A.local.id });
     if (error) return toast(mensajeError(error));
@@ -585,6 +592,7 @@ const acciones = {
   },
   borrarMesa: (id) => {
     const m = A.mesas.find((x) => x.id === id);
+    if (activos().some((p) => p.mesa_id === id)) return toast(`La mesa ${m.numero} tiene pedidos sin cobrar. Cóbralos o anúlalos antes de borrarla.`, 4500);
     confirmar(`¿Borrar la mesa ${m.numero}?`, 'Su QR dejará de servir para pedir.', 'Sí, borrar', async () => {
       const { error } = await db.from('mesas').delete().eq('id', id);
       if (error) return toast(mensajeError(error));

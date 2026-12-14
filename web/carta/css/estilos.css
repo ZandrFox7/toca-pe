@@ -953,3 +953,17 @@ body:has(.campana) .pagina { padding-bottom: 120px; }
 .grupo-acc { padding: 4px 0 10px; }
 .grupo-acc .btn { flex: 1 1 140px; min-height: 42px; }
 @media (max-width: 420px) { .panel-cab h2 { font-size: 21px; white-space: nowrap; } }
+
+/* Varios pedidos de la misma mesa en camino */
+.en-curso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 12px; background: var(--superficie-2); font-size: 14px; }
+.en-curso b { flex-basis: 100%; }
+.en-curso > span { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--texto-2); }
+.flotante.claro .sello { max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.aviso.ok span { line-height: 1.4; }
+.ticket.papel .misma-mesa { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: var(--tinta); color: var(--papel); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+
+/* Cocina: aviso de pedido cambiado y "Deshacer" */
+.ticket.papel .cambio-aviso { display: flex; gap: 6px; align-items: center; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #C2341C; color: #fff; font-weight: 700; font-size: 15px; }
+.deshacer-flotante { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px; background: var(--texto); color: var(--fondo); font-weight: 700; box-shadow: var(--sombra); animation: entra .35s var(--facil) both; }
+.deshacer-flotante button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--rojo-osc); color: #fff; font-weight: 700; }
+.pagina .aviso svg { flex-shrink: 0; }
