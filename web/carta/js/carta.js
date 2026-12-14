@@ -78,14 +78,13 @@ function juntarPedidos(d) {
   S.olvidados = [...olvidados];
   const antes = S.pedidos.join();
   S.pedidos = [...new Set([...S.pedidos, ...(d.pedidos || [])])].filter((id) => !olvidados.has(id));
-  S.mios = [...new Set([...(S.mios || []), ...(d.mios || [])])];
   return S.pedidos.join() !== antes;
 }
 function guardar() {
   const d = leerGuardado();
   juntarPedidos(d);
   // En modo incógnito de algunos celulares localStorage falla: la carta sigue funcionando igual
-  try { localStorage.setItem(CLAVE(), JSON.stringify({ carrito: S.carrito, pedidos: S.pedidos, mios: S.mios || [], olvidados: (S.olvidados || []).slice(-50), avisos: S.avisos, t: Date.now() })); } catch (_) { /* nada */ }
+  try { localStorage.setItem(CLAVE(), JSON.stringify({ carrito: S.carrito, pedidos: S.pedidos, olvidados: (S.olvidados || []).slice(-50), avisos: S.avisos, t: Date.now() })); } catch (_) { /* nada */ }
 }
 function recuperar() {
   const d = leerGuardado();
@@ -93,8 +92,6 @@ function recuperar() {
   S.carrito = (d.carrito || []).map((c) => ({ tamano: 'normal', ...c }));
   S.olvidados = d.olvidados || [];
   S.pedidos = (d.pedidos || []).filter((id) => !S.olvidados.includes(id));
-  // Pedidos hechos desde ESTE celular (solo esos se pueden cambiar o cancelar aquí)
-  S.mios = d.mios || d.pedidos || [];
   S.avisos = d.avisos || {};
 }
 // Si en otra pestaña se hace un pedido, esta se entera al toque
@@ -196,23 +193,23 @@ async function refrescarPedidos() {
   guardar();
 }
 
+// Pedidos de la mesa hechos desde OTROS celulares. Llegan sin su código interno (id):
+// así nadie puede cambiar ni cancelar el pedido de otro. Solo traen su número visible (igual al de la cocina).
 async function verMesa() {
-  const { data, error } = await db.rpc('ver_mesa', { p_mesa_id: S.mesa.id });
+  const { data, error } = await db.rpc('ver_mesa', { p_mesa_id: S.mesa.id, p_mios: S.pedidos });
   if (error) {
     // Si aún no se instaló la función en Supabase, la carta sigue como antes (solo los pedidos de este celular)
     if (/ver_mesa|PGRST202|does not exist|schema cache/i.test(error.message + error.code)) verMesa.hay = false;
     return;
   }
-  const olvidados = new Set(S.olvidados || []);
-  (Array.isArray(data) ? data : []).forEach((p) => {
-    if (!p || !p.id || olvidados.has(p.id)) return;
-    S.datosPedidos[p.id] = p;
-    if (!S.pedidos.includes(p.id)) S.pedidos.push(p.id);
-  });
+  S.deMesa = (Array.isArray(data) ? data : []).filter((p) => p && !p.id && ESTADOS[p.estado]);
 }
-const esMio = (id) => (S.mios || []).includes(id);
+// Un pedido es de este celular si tiene su código interno (los de otros celulares llegan sin él)
+const esMio = (p) => !!(p && p.id);
+const numDe = (p) => p.num ?? numPedido(p.id);
+const claveDe = (p) => p.id || 'mesa-' + p.num + '-' + p.created_at;
 // Ordenados del más antiguo al más nuevo (como en la cocina)
-const pedidosActivos = () => S.pedidos.map((id) => S.datosPedidos[id]).filter((p) => p && p.estado !== 'cancelado' && ESTADOS[p.estado])
+const pedidosActivos = () => [...S.pedidos.map((id) => S.datosPedidos[id]), ...(S.deMesa || [])].filter((p) => p && p.estado !== 'cancelado' && ESTADOS[p.estado])
   .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 const ultimoPedido = () => { const a = pedidosActivos(); return a[a.length - 1] || null; };
 const totalCuenta = () => pedidosActivos().filter((p) => p.estado !== 'pagado').reduce((a, x) => a + Number(x.total), 0);
@@ -406,7 +403,7 @@ function barraPedido() {
   if (ult) {
     const E = ESTADOS[ult.estado];
     return `<div class="barra-abajo"><button class="flotante claro" data-acc="ir" data-p="pedido">
-      <span><b>Pedido N° ${numPedido(ult.id)}</b><small>Toca para ver cómo va</small></span><span class="sello ${E.color}">${E.sello}</span></button></div>`;
+      <span><b>Pedido N° ${numDe(ult)}</b><small>Toca para ver cómo va</small></span><span class="sello ${E.color}">${E.sello}</span></button></div>`;
   }
   return '';
 }
@@ -466,15 +463,15 @@ function vistaPedido() {
   const p = ultimoPedido();
   if (!p) return `<div class="vacio-total"><p>No tienes pedidos activos.</p><button class="btn btn-primario" data-acc="ir" data-p="carta">Ver la carta</button></div>`;
   const E = ESTADOS[p.estado];
-  const animar = S.selloVisto !== p.id + p.estado;
-  S.selloVisto = p.id + p.estado;
+  const animar = S.selloVisto !== claveDe(p) + p.estado;
+  S.selloVisto = claveDe(p) + p.estado;
   const pasos = ['Recibido', 'En el horno', 'Listo', 'Servido'].map((t, i) => `<li class="${i < E.paso ? 'hecho' : i === E.paso ? 'aqui' : ''}"${i === E.paso ? ' aria-current="step"' : ''}><span>${t}</span></li>`).join('');
   const activos = pedidosActivos();
   const total = activos.reduce((a, x) => a + Number(x.total), 0);
   const puedePagar = totalCuenta() > 0;
   return `<main class="contenedor medio pagina"><div class="estado-zona">
     <section class="panel estado-sello" aria-live="polite">
-      <p class="kicker">Pedido N° ${numPedido(p.id)} · Mesa ${p.mesa ?? ''} · ${hora(p.created_at)}</p>
+      <p class="kicker">Pedido N° ${numDe(p)} · Mesa ${p.mesa ?? ''} · ${hora(p.created_at)}</p>
       <span class="estado-grande ${E.color} ${animar ? 'nuevo-sello' : ''}">${E.sello}</span>
       <p class="estado-texto">${E.texto}</p>
       <ol class="pasos" aria-label="Avance del pedido">${pasos}</ol>
@@ -484,10 +481,10 @@ function vistaPedido() {
     <section class="panel">
       <div class="panel-cab"><h2>Cuenta de la mesa</h2><span class="pastilla">${activos.length === 1 ? '1 pedido' : activos.length + ' pedidos'}</span></div>
       ${activos.map((x) => { const Ex = ESTADOS[x.estado]; return `<div class="grupo-pedido">
-        <p class="grupo-cab"><b>Pedido N° ${numPedido(x.id)}</b><span>${hora(x.created_at)}${esMio(x.id) ? '' : ' · otro celular'}</span><span class="sello ${Ex.color}">${Ex.sello}</span></p>
+        <p class="grupo-cab"><b>Pedido N° ${numDe(x)}</b><span>${hora(x.created_at)}${esMio(x) ? '' : ' · otro celular'}</span><span class="sello ${Ex.color}">${Ex.sello}</span></p>
         <ul class="lineas">${(x.items || []).map((o) => `<li class="renglon simple"><span class="cant">${o.cantidad}</span><span class="r-cuerpo"><span class="nombre">${esc(o.nombre)}</span>${o.nota ? `<span class="nota">“${esc(o.nota)}”</span>` : ''}</span><span class="precio">${soles(o.cantidad * o.precio_unitario)}</span></li>`).join('')}</ul>
         ${x.nota ? `<p class="grupo-nota">Nota: ${esc(x.nota)}</p>` : ''}
-        ${x.estado === 'nuevo' && esMio(x.id) ? `<div class="fila-botones grupo-acc">
+        ${x.estado === 'nuevo' && esMio(x) ? `<div class="fila-botones grupo-acc">
           <button class="btn btn-borde btn-chico" data-acc="editar" data-id="${x.id}">Cambiar este pedido</button>
           <button class="btn btn-peligro btn-chico" data-acc="pcancelar" data-id="${x.id}">Cancelar</button></div>` : ''}</div>`; }).join('')}
       <div class="comanda-total"><span>Total</span><span>${soles(total)}</span></div>
@@ -679,7 +676,7 @@ async function enviarPedido() {
     } else {
       const r = await db.rpc('crear_pedido', { p_mesa_id: S.mesa.id, p_items: items, p_nota: nota });
       error = r.error;
-      if (!error) { S.pedidos.push(r.data); S.mios = [...(S.mios || []), r.data]; }
+      if (!error) S.pedidos.push(r.data);
     }
   } catch (err) { error = err; }
   S.enviando = false;
