@@ -942,3 +942,14 @@ body:has(.campana) .pagina { padding-bottom: 120px; }
   .tab { min-height: 40px; padding: 0 10px; font-size: 13.5px; }
   .tabs:not(.abiertas) .tab.extra { display: none; }
 }
+
+/* Cuenta de la mesa: cada pedido por separado (igual que en la cocina) */
+.grupo-pedido { padding-top: 14px; }
+.grupo-pedido + .grupo-pedido { margin-top: 6px; border-top: 1px dashed var(--linea-fuerte); }
+.grupo-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
+.grupo-cab > span:first-of-type { font-family: var(--mono); font-size: 12px; color: var(--texto-3); }
+.grupo-cab .sello { margin-left: auto; }
+.grupo-nota { font-size: 14px; color: #FFD394; padding-bottom: 6px; }
+.grupo-acc { padding: 4px 0 10px; }
+.grupo-acc .btn { flex: 1 1 140px; min-height: 42px; }
+@media (max-width: 420px) { .panel-cab h2 { font-size: 21px; white-space: nowrap; } }
