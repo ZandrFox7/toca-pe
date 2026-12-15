@@ -1,0 +1,11 @@
+{
+  "name": "Pizzería Demo · Carta",
+  "short_name": "Pizzería",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#110C0A",
+  "theme_color": "#110C0A",
+  "lang": "es-PE",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

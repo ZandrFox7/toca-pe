@@ -8,8 +8,8 @@ const modalRaiz = $('#modal');
 const A = { usuario: null, local: null, seccion: 'resumen', categorias: [], platos: [], mesas: [], pedidos: [], llamadas: [], sonido: true };
 
 const SECCIONES = [
-  ['resumen', 'Resumen'], ['sala', 'Sala'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['platos', 'Carta'],
-  ['categorias', 'Categorías'], ['mesas', 'Mesas y QR'], ['local', 'Mi local']
+  ['resumen', 'Hoy', 'hoy', 'servicio'], ['sala', 'Sala', 'sala', 'servicio'], ['cocina', 'Cocina', 'fuego', 'servicio'], ['caja', 'Caja', 'caja', 'servicio'],
+  ['platos', 'Carta', 'menu', 'config'], ['categorias', 'Categorías', 'etiqueta', 'config'], ['mesas', 'Mesas y QR', 'qr', 'config'], ['local', 'Mi local', 'tienda', 'config']
 ];
 const METODOS = { efectivo: 'Efectivo', yape: 'Yape o Plin', tarjeta: 'Tarjeta' };
 
@@ -128,19 +128,30 @@ const activos = () => A.pedidos.filter((p) => !['pagado', 'cancelado'].includes(
 const numMesa = (id) => A.mesas.find((m) => m.id === id)?.numero ?? '—';
 
 // ---------- Dibujo general ----------
+// Escritorio: menú a la izquierda. Celular: barra de abajo (Hoy · Sala · Cocina · Caja · Más)
 function pintar() {
+  const L = A.local;
   app.innerHTML = `<div class="admin">
-    <header class="ops-cab"><div class="contenedor ancho">
-      <span class="marca-logo" aria-hidden="true">${ICONOS.pizza}</span>
-      <b class="ops-nombre">${esc(A.local.nombre)}</b>
-      <span class="ops-der">
-        <a class="btn btn-borde btn-chico" href="${urlCarta()}" target="_blank" rel="noopener">Ver carta</a>
-        <a class="btn btn-primario btn-chico" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Abrir cocina</a>
-        <button type="button" class="btn btn-texto btn-chico" onclick="salir()">Salir</button>
-      </span></div>
-      <nav class="contenedor ancho ops-tabs" id="pestanas" aria-label="Secciones"></nav>
-    </header>
-    <main class="contenedor ancho admin-main ${pintar.ultima !== A.seccion ? 'entra' : ''}" id="main">${({ resumen, sala, cocina, caja, platos, categorias, mesas, local })[A.seccion]()}</main>
+    <aside class="lateral" aria-label="Menú del panel">
+      <div class="lat-marca"><span class="marca-logo" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
+        <span><b>${esc(L.nombre)}</b><small>Panel del dueño</small></span></div>
+      <nav id="pestanas" class="lat-nav"></nav>
+      <div class="lat-pie">
+        <a class="lat-link" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}<span>Ver la carta</span>${ICONOS.externo}</a>
+        <a class="lat-link" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}<span>Pantalla de cocina</span>${ICONOS.externo}</a>
+        <button type="button" class="lat-link" onclick="salir()">${ICONOS.salir}<span>Salir</span></button>
+      </div>
+    </aside>
+    <div class="cuerpo">
+      <header class="barra-sup">
+        <span class="marca-logo" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
+        <b class="ops-nombre">${esc(L.nombre)}</b>
+        <a class="btn btn-borde btn-chico" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}Cocina</a>
+      </header>
+      <main class="admin-main ${pintar.ultima !== A.seccion ? 'entra' : ''}" id="main">${({ resumen, sala, cocina, caja, platos, categorias, mesas, local })[A.seccion]()}</main>
+    </div>
+    <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
+    ${A.mas ? hojaMas() : ''}
   </div>`;
   pintar.ultima = A.seccion;
   pintarPestanas();
@@ -148,19 +159,40 @@ function pintar() {
 }
 function pintarPestanas() {
   const n = A.llamadas.length;
+  const globo = (id) => id === 'sala' && n ? `<i class="globo">${n}</i>` : '';
+  const boton = ([id, t, ic]) => `<button type="button" data-sec="${id}" class="${A.seccion === id ? 'activo' : ''}" ${A.seccion === id ? 'aria-current="page"' : ''}>${ICONOS[ic]}<span>${t}</span>${globo(id)}</button>`;
   const nav = $('#pestanas');
-  if (nav) nav.innerHTML = SECCIONES.map(([id, t]) => `<button type="button" data-sec="${id}" class="${A.seccion === id ? 'activo' : ''}">${t}${id === 'sala' && n ? ` <i class="globo">${n}</i>` : ''}</button>`).join('');
+  if (nav) nav.innerHTML = `<p class="lat-grupo">Servicio</p>${SECCIONES.filter((x) => x[3] === 'servicio').map(boton).join('')}
+    <p class="lat-grupo">Configurar</p>${SECCIONES.filter((x) => x[3] === 'config').map(boton).join('')}`;
+  const tb = $('#tabbar');
+  const enConfig = SECCIONES.find((x) => x[0] === A.seccion)?.[3] === 'config';
+  if (tb) tb.innerHTML = SECCIONES.filter((x) => x[3] === 'servicio').map(boton).join('')
+    + `<button type="button" data-acc="mas" class="${enConfig || A.mas ? 'activo' : ''}">${ICONOS.mas3}<span>Más</span></button>`;
+}
+function hojaMas() {
+  return `<div class="mas-fondo" data-acc="cerrarMas"><div class="mas-hoja" role="dialog" aria-modal="true" aria-label="Más opciones" data-dentro>
+    <span class="agarre" aria-hidden="true"></span>
+    <p class="lat-grupo">Configurar</p>
+    ${SECCIONES.filter((x) => x[3] === 'config').map(([id, t, ic]) => `<button type="button" class="mas-op ${A.seccion === id ? 'activo' : ''}" data-sec="${id}">${ICONOS[ic]}<span>${t}</span></button>`).join('')}
+    <p class="lat-grupo">Atajos</p>
+    <a class="mas-op" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}<span>Ver la carta</span>${ICONOS.externo}</a>
+    <button type="button" class="mas-op" onclick="salir()">${ICONOS.salir}<span>Salir</span></button>
+  </div></div>`;
 }
 
 app.addEventListener('click', async (e) => {
   const sec = e.target.closest('[data-sec]');
   if (sec) {
+    A.mas = false;
     A.seccion = sec.dataset.sec;
+    window.scrollTo(0, 0);
     if (['resumen', 'sala', 'cocina', 'caja'].includes(A.seccion)) await cargarPedidosHoy();
     pintar();
     return;
   }
   const b = e.target.closest('[data-acc]');
+  if (b?.dataset.acc === 'mas') { A.mas = !A.mas; pintar(); return; }
+  if (b?.dataset.acc === 'cerrarMas') { if (!e.target.closest('[data-dentro]')) { A.mas = false; pintar(); } return; }
   if (b) acciones[b.dataset.acc]?.(b.dataset.id, b);
 });
 
@@ -187,18 +219,45 @@ function resumen() {
       <span class="pend-txt"><b>Pedido demorado</b><small>${Math.floor((Date.now() - new Date(p.created_at)) / 60000)} min · ${ETIQUETA_ESTADO[p.estado][0]}</small></span>
       <a class="btn btn-chico btn-borde" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Ver cocina</a></div>`)
   ];
-  return `<div class="cab"><h1>Hoy</h1></div>
-    <section class="ahora ${pendientes.length ? '' : 'tranquilo'}" aria-label="Lo que necesita atención">
-      <h2>${pendientes.length ? `Atiende ahora <span>${pendientes.length}</span>` : 'Todo en orden'}</h2>
-      ${pendientes.length ? `<div class="pendientes">${pendientes.join('')}</div>` : '<p class="texto-gris">Ninguna mesa está esperando. Aquí aparece quien llame al mozo, pida la cuenta o tenga un pedido demorado.</p>'}
-    </section>
+  const pagados = A.pedidos.filter((p) => p.estado === 'pagado');
+  const porMetodo = (k) => pagados.filter((p) => p.metodo_pago === k).reduce((a, p) => a + Number(p.total), 0);
+  const fecha = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
+  return `<div class="cab"><h1>Hoy</h1><span class="fecha"><i class="vivo" aria-hidden="true"></i>En vivo · ${fecha}</span></div>
     <div class="cifras">
       <div class="cifra"><span>Cobrado hoy</span><b>${soles(ventas)}</b></div>
-      <div class="cifra"><span>Pedidos activos</span><b>${activos().length}</b><small>${validos.length} en el día</small></div>
+      <div class="cifra"><span>Pedidos en curso</span><b>${activos().length}</b><small>${validos.length} en el día</small></div>
       <div class="cifra"><span>Mesas ocupadas</span><b>${ocupadas}<small> de ${A.mesas.length}</small></b></div>
     </div>
-    <div class="ops-cols">
-      ${col('Nuevos', ['nuevo'], 'ambar')}${col('En el horno', ['preparando'], 'rojo')}${col('Listos / servidos', ['listo', 'entregado'], 'verde')}
+    <div class="consola">
+      <div class="consola-izq">
+      <section class="ahora ${pendientes.length ? '' : 'tranquilo'}" aria-label="Lo que necesita atención">
+        <h2>${pendientes.length ? `Atiende ahora <span>${pendientes.length}</span>` : `${ICONOS.checkChico} Todo en orden`}</h2>
+        ${pendientes.length ? `<div class="pendientes">${pendientes.join('')}</div>` : '<p class="texto-gris">Ninguna mesa está esperando. Aquí aparece quien llame al mozo, pida la cuenta o tenga un pedido demorado.</p>'}
+      </section>
+      <section aria-labelledby="t-curso"><h2 class="sub" id="t-curso">Pedidos en curso</h2>
+      <div class="ops-cols">
+        ${col('Nuevos', ['nuevo'], 'ambar')}${col('En el horno', ['preparando'], 'rojo')}${col('Listos / servidos', ['listo', 'entregado'], 'verde')}
+      </div></section>
+      </div>
+      <div class="consola-der">
+        <section class="hoja-panel" aria-labelledby="t-mesas">
+          <div class="hoja-cab"><h2 id="t-mesas">Mesas</h2><button class="btn btn-texto btn-chico" data-sec="sala">Ver sala</button></div>
+          ${A.mesas.length ? `<div class="platos-mesa">${A.mesas.slice().sort((a, b) => a.numero - b.numero).map((m) => {
+            const ped = activos().filter((p) => p.mesa_id === m.id);
+            const lla = A.llamadas.filter((l) => l.mesa_id === m.id);
+            const demora = ped.some((p) => ['nuevo', 'preparando'].includes(p.estado) && Date.now() - new Date(p.created_at) > 15 * 60000);
+            const [txt, cl] = lla.some((l) => l.tipo === 'cuenta') ? ['Cuenta', 'cuenta'] : lla.length ? ['Mozo', 'mozo'] : demora ? ['Demora', 'tarde'] : ped.length ? [soles(ped.reduce((a, p) => a + Number(p.total), 0)), 'ocupada'] : ['Libre', 'libre'];
+            return `<button type="button" class="plato-mesa ${cl}" ${ped.length ? `data-acc="irCaja" data-id="${m.id}"` : 'data-sec="sala"'} aria-label="Mesa ${m.numero}: ${txt}"><b>${m.numero}</b><span>${txt}</span></button>`;
+          }).join('')}</div>
+          <p class="leyenda"><span class="ley libre">Libre</span><span class="ley ocupada">Ocupada</span><span class="ley mozo">Llama</span><span class="ley cuenta">Pide cuenta</span><span class="ley tarde">Demora</span></p>`
+          : '<p class="vacio chico">Crea tus mesas en "Mesas y QR".</p>'}
+        </section>
+        <section class="hoja-panel" aria-labelledby="t-caja">
+          <div class="hoja-cab"><h2 id="t-caja">Caja de hoy</h2><button class="btn btn-texto btn-chico" data-sec="caja">Ir a caja</button></div>
+          <ul class="metodos-hoy">${Object.entries(METODOS).map(([k, t]) => `<li><span>${ICONOS['pago_' + k] || ''}${t}</span><b>${soles(porMetodo(k))}</b></li>`).join('')}
+            <li class="total"><span>Total cobrado</span><b>${soles(ventas)}</b></li></ul>
+        </section>
+      </div>
     </div>
     ${pasosFaltan() ? `<details class="pendiente-config"><summary>Te ${pasosFaltan() === 1 ? 'falta 1 paso' : `faltan ${pasosFaltan()} pasos`} para dejar tu carta lista</summary>
     <div class="tareas">
@@ -249,7 +308,7 @@ function cocina() {
         const min = Math.floor((Date.now() - new Date(p.created_at)) / 60000);
         return `<div class="mini-ticket"><div class="linea"><b>Mesa ${p.mesas?.numero ?? '—'}</b><span class="chip ${min >= 15 ? 'chip-rosada' : min >= 10 ? 'chip-amarilla' : ''}">${min} min</span></div>
           <p class="pequeno">${(p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre_plato)}`).join('<br>')}</p>
-          ${p.nota ? `<p class="pequeno" style="color:#FFD394">Nota: ${esc(p.nota)}</p>` : ''}
+          ${p.nota ? `<p class="pequeno" class="texto-aviso">Nota: ${esc(p.nota)}</p>` : ''}
           <button class="btn btn-chico ${sig === 'entregado' ? 'btn-borde' : 'btn-primario'}" data-acc="mover" data-id="${p.id}" data-a="${sig}">${boton}</button></div>`;
       }).join('') : '<p class="vacio chico">Nada por aquí</p>'}</div>`;
   };
@@ -266,7 +325,8 @@ function caja() {
   const pagados = A.pedidos.filter((p) => p.estado === 'pagado');
   const porMetodo = (k) => pagados.filter((p) => p.metodo_pago === k).reduce((a, p) => a + Number(p.total), 0);
   const total = pagados.reduce((a, p) => a + Number(p.total), 0);
-  const mesasAbiertas = [...new Set(activos().map((p) => p.mesa_id))];
+  const pideCuenta = (mid) => A.llamadas.some((l) => l.mesa_id === mid && l.tipo === 'cuenta');
+  const mesasAbiertas = [...new Set(activos().map((p) => p.mesa_id))].sort((a, b) => pideCuenta(b) - pideCuenta(a));
   return `<div class="cab"><h1>Caja</h1></div>
     <div class="cifras">
       <div class="cifra"><span>Cobrado hoy</span><b>${soles(total)}</b></div>
@@ -281,7 +341,7 @@ function caja() {
         <div class="linea"><b class="mesa-n">Mesa ${numMesa(mid)}</b>${pide ? `<span class="estado-mesa">Pide cuenta · ${METODOS[pide.metodo_pago] || ''}</span>` : ''}</div>
         <p class="pequeno texto-gris">${ped.flatMap((p) => p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre_plato)}`).join(' · ')}</p>
         <p class="mesa-total">${soles(t)}</p>
-        ${ped.some((p) => ['nuevo', 'preparando'].includes(p.estado)) ? '<p class="pequeno" style="color:#FFD394">Tiene pedidos en cocina. Cobra cuando estén listos.</p>' : ''}
+        ${ped.some((p) => ['nuevo', 'preparando'].includes(p.estado)) ? '<p class="pequeno" class="texto-aviso">Tiene pedidos en cocina. Cobra cuando estén listos.</p>' : ''}
         <p class="kicker">Cobrar con</p>
         <div class="acciones">${Object.entries(METODOS).map(([k, tx]) => `<button class="btn btn-chico ${pide?.metodo_pago === k ? 'btn-primario' : 'btn-borde'}" data-acc="cobrar" data-id="${mid}" data-m="${k}">${tx}</button>`).join('')}</div>
       </div>`;

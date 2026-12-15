@@ -891,3 +891,94 @@ th { font-size: 12px; letter-spacing: .08em; }
 /* Detalle de la cuenta de la mesa */
 .detalle-cuenta { margin-top: 12px; text-align: left; }
 .detalle-cuenta summary { cursor: pointer; display: inline-flex; min-height: 44px; align-items: center; color: var(--texto-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================
+   CARTA COMO APP (15-dic)
+   Barra de abajo con 4 botones, barra de arriba compacta,
+   hojas con agarre que se cierran arrastrando, toques con respuesta.
+   ========================================================= */
+html { overscroll-behavior-y: none; }
+button, .tab, .item, .dock-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.nav .contenedor { min-height: 56px; }
+.tabs { top: 56px; }
+@media (max-width: 699px) {
+  .nav { padding-top: env(safe-area-inset-top); }
+  .marca small { display: none; }
+  .marca b { font-size: 15px; }
+}
+
+/* Barra de abajo (dock) */
+body.con-dock { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  padding: 6px max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
+  background: rgba(22, 16, 14, .9); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  border-top: 1px solid var(--linea);
+}
+.dock-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 58px; padding: 4px 0 2px;
+  border: 0; background: none; color: var(--texto-2); font-size: 11.5px; font-weight: 600; letter-spacing: .01em;
+  transition: color var(--rapido) var(--facil);
+}
+.dock-icono { position: relative; display: grid; place-items: center; width: 58px; height: 32px; border-radius: 999px; transition: background-color var(--medio) var(--facil), transform var(--rapido) var(--facil); }
+.dock-item.activo { color: var(--texto); }
+.dock-item.activo .dock-icono { background: var(--rojo-suave); color: #FF8A73; }
+.dock-item:active .dock-icono { transform: scale(.9); }
+@media (hover: hover) { .dock-item:hover { color: var(--texto); } }
+.dock-globo { position: absolute; top: -3px; right: 9px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--rojo); color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px #16100E; animation: salta .4s var(--facil); }
+.dock-punto { position: absolute; top: 2px; right: 15px; width: 9px; height: 9px; border-radius: 50%; background: var(--ambar); box-shadow: 0 0 0 2px #16100E; }
+.dock-punto.rojo { background: var(--rojo); }
+.dock-punto.verde { background: var(--verde); }
+.dock-punto.gris { background: var(--texto-3); }
+@keyframes salta { 0% { transform: scale(.4); } 60% { transform: scale(1.15); } }
+@media (min-width: 700px) {
+  .dock { left: 50%; right: auto; bottom: 14px; transform: translateX(-50%); width: 420px; border: 1px solid var(--linea-fuerte); border-radius: 24px; padding: 6px 8px; box-shadow: var(--sombra); }
+  body.con-dock { padding-bottom: 104px; }
+}
+
+/* La barra del pedido flota justo encima del dock */
+.con-dock .barra-abajo { right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 0 12px 8px; }
+.con-dock .flotante { margin: 0 auto; min-height: 56px; }
+@media (min-width: 700px) { .con-dock .barra-abajo { bottom: 92px; padding-right: 12px; } }
+
+/* Hojas: agarre arriba, se cierran arrastrando */
+.agarre { position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--linea-fuerte); }
+.hoja { padding-top: 30px; overscroll-behavior: contain; will-change: transform; }
+@media (min-width: 820px) { .agarre { display: none; } }
+
+/* Toques con respuesta inmediata (celular) */
+.item { transition: background-color var(--rapido) var(--facil), transform var(--rapido) var(--facil); }
+.item:active { transform: scale(.985); background: var(--superficie-2); }
+.tab:active, .pastilla:active, .opcion:active, .metodo:active, .tamano:active { transform: scale(.97); }
+
+/* Pantallas internas: entran desde la derecha, como en una app */
+@media (max-width: 699px) {
+  .pagina.entra > *, .pagina.entra .estado-zona > * { animation-name: entra-lado; }
+}
+@keyframes entra-lado { from { opacity: 0; transform: translateX(24px); } }
+
+/* ---------- Ajustes de la revisión final (carta como app) ---------- */
+/* Si la barra del pedido está a la vista, la carta deja espacio para ella */
+body.con-dock.con-barra { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+/* El dock es una barra de abajo en todas las pantallas (no tapa contenido flotando) */
+@media (min-width: 700px) {
+  .dock { left: 0; right: 0; bottom: 0; transform: none; width: auto; border: 0; border-top: 1px solid var(--linea); border-radius: 0; box-shadow: none; padding: 6px max(16px, calc(50% - 240px)) 8px; }
+  body.con-dock { padding-bottom: 86px; }
+  body.con-dock.con-barra { padding-bottom: 156px; }
+  .con-dock .barra-abajo { bottom: 76px; }
+}
+/* El aviso "Agregado" sale justo encima de las barras de abajo */
+.con-dock #toast { top: auto; bottom: calc(88px + env(safe-area-inset-bottom)); }
+.con-dock.con-barra #toast { bottom: calc(152px + env(safe-area-inset-bottom)); }
+/* Etiquetas sin máquina de escribir donde eran encabezados */
+.etiqueta-total { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+.sub-pagina { font-size: 20px; letter-spacing: -0.02em; margin-top: 8px; }
+.meta-pedido { font-size: 13.5px; font-weight: 600; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+/* Mi pedido: nombre y precio arriba, cantidad y Quitar abajo con espacio */
+.renglon { align-items: start; }
+.renglon .precio { padding-top: 2px; white-space: nowrap; }
+.renglon .controles { margin-top: 8px; gap: 12px; flex-wrap: wrap; }
+.renglon .controles .btn-texto { min-height: 40px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
+.renglon .controles { flex-wrap: nowrap; }
+#toast { width: max-content; white-space: nowrap; }

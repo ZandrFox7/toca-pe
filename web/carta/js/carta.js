@@ -219,11 +219,14 @@ function pintar() {
   S.pantallaAntes = p;
   app.innerHTML = barraNav() + html
     + (p === 'carta' ? barraPedido() : '')
-    + (S.mesa && ['carta', 'pedido'].includes(p) ? botonMozo() : '')
+    + dock()
     + (S.sel ? fichaPlato() : '')
     + (S.menuMozo ? hojaMozo() : '')
     + (S.confirmarCancelar ? modalCancelar() : '');
   document.body.classList.toggle('sin-scroll', !!(S.sel || S.menuMozo || S.confirmarCancelar));
+  document.body.classList.toggle('con-dock', !!$('.dock'));
+  document.body.classList.toggle('con-barra', !!$('.barra-abajo'));
+  activarArrastre();
   // La tabla gira desde donde estaba hasta su nueva posición
   const tabla = $('.pizza-gira');
   if (tabla && S.giroAntes !== S.giro) requestAnimationFrame(() => requestAnimationFrame(() => { tabla.style.transform = `rotate(${S.giro}deg)`; S.giroAntes = S.giro; }));
@@ -250,7 +253,7 @@ function barraNav() {
       <span><b>${esc(L.nombre)}</b><small>Pizza al horno</small></span></a>
     <span class="nav-der">
       ${S.mesa ? `<span class="pastilla pastilla-mesa" aria-label="Estás en la mesa ${S.mesa.numero}">Mesa <b>${S.mesa.numero}</b></span>` : ''}
-      ${pastillaPedido()}
+      ${dock() ? '' : pastillaPedido()}
     </span>
   </div></header>`;
 }
@@ -277,7 +280,6 @@ function portada() {
   return `<section class="horno" aria-label="Pizzas destacadas">
     <div class="contenedor horno-grid">
       <div class="horno-texto ${S.cambioPizza ? 'cambia' : ''}" aria-live="polite">
-        <p class="kicker"><span>${pad2(i + 1)}</span><i></i><span>${pad2(lista.length)}</span></p>
         <h1 class="horno-nombre">${esc(d.nombre)}</h1>
         ${d.descripcion ? `<p class="horno-desc">${esc(d.descripcion)}</p>` : ''}
         <div class="tags">${etiquetas(d.ingredientes).slice(0, 5).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
@@ -335,6 +337,7 @@ function fichaPlato() {
   const puedeGrande = !!d.precio_grande;
   const total = precioDe(d, S.tamano) * S.cant;
   return `<div class="hoja-fondo ${S.hojaNueva ? 'abre' : ''}" data-acc="cerrarFicha"><div class="hoja ficha" role="dialog" aria-modal="true" aria-labelledby="t-ficha" data-dentro>
+    <span class="agarre" aria-hidden="true"></span>
     <button class="cerrar" data-acc="cerrarFicha" aria-label="Cerrar">×</button>
     <div class="ficha-foto ${bebida(d) ? 'es-bebida' : ''}"><div class="tabla mini">${dibujoPlato(d, S.categorias)}</div></div>
     <div class="ficha-info">
@@ -374,18 +377,55 @@ function barraPedido() {
   return '';
 }
 
-// Botón de la campanita (llamar al mozo / pedir la cuenta)
-function botonMozo() {
-  const hay = S.avisos.mozo || S.avisos.cuenta;
-  return `<button class="campana ${hay ? 'avisado' : ''}" data-acc="mozo" aria-label="Llamar al mozo o pedir la cuenta">${ICONOS.campana}</button>`;
+// Barra de abajo, como en una app: Carta · Pedido · Mozo · Cuenta
+function dock() {
+  if (!S.mesa || !['carta', 'carrito', 'pedido', 'pago'].includes(S.pantalla)) return '';
+  const n = cuentaCarrito();
+  const ult = ultimoPedido();
+  const destinoPedido = n || !ult ? 'carrito' : 'pedido';
+  const enPedido = ['carrito', 'pedido'].includes(S.pantalla);
+  const marca = n ? `<i class="dock-globo">${n}</i>` : ult && ult.estado !== 'pagado' ? `<i class="dock-punto ${ESTADOS[ult.estado]?.color || 'ambar'}"></i>` : '';
+  const avisado = S.avisos.mozo || S.avisos.cuenta;
+  const item = (acc, p, icono, txt, activo, extra = '') => `<button type="button" class="dock-item ${activo ? 'activo' : ''}" data-acc="${acc}" ${p ? `data-p="${p}"` : ''} ${activo ? 'aria-current="page"' : ''}>
+    <span class="dock-icono">${icono}${extra}</span><span>${txt}</span></button>`;
+  return `<nav class="dock" aria-label="Menú de la app">
+    ${item('ir', 'carta', ICONOS.menu, 'Carta', S.pantalla === 'carta')}
+    ${item('ir', destinoPedido, ICONOS.bolsa, 'Pedido', enPedido, marca)}
+    ${item('mozo', '', ICONOS.campana, 'Mozo', S.menuMozo, avisado ? '<i class="dock-punto verde"></i>' : '')}
+    ${item('ir', 'pago', ICONOS.recibo, 'Cuenta', S.pantalla === 'pago')}
+  </nav>`;
+}
+
+// Hojas: se cierran arrastrando hacia abajo, como en una app
+function activarArrastre() {
+  const hoja = $('.hoja');
+  if (!hoja || hoja.dataset.arrastre) return;
+  hoja.dataset.arrastre = '1';
+  let y0 = null, dy = 0;
+  hoja.addEventListener('touchstart', (e) => {
+    if (hoja.scrollTop > 0 || e.target.closest('textarea, input')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0; hoja.style.transition = 'none';
+  }, { passive: true });
+  hoja.addEventListener('touchmove', (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    if (dy > 0) hoja.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  hoja.addEventListener('touchend', () => {
+    if (y0 === null) return;
+    y0 = null;
+    hoja.style.transition = 'transform .28s cubic-bezier(.16,1,.3,1)';
+    if (dy > 110) { hoja.style.transform = 'translateY(100%)'; setTimeout(() => hoja.querySelector('.cerrar')?.click(), 200); }
+    else hoja.style.transform = '';
+  });
 }
 
 function hojaMozo() {
   const total = totalCuenta();
   const ok = (t) => S.avisos[t] ? `<span class="ok">${ICONOS.checkChico} Avisamos a las ${hora(S.avisos[t])}</span>` : '';
   return `<div class="hoja-fondo ${S.hojaNueva ? 'abre' : ''}" data-acc="cerrarMozo"><div class="hoja mozo" role="dialog" aria-modal="true" aria-labelledby="t-mozo" data-dentro>
+    <span class="agarre" aria-hidden="true"></span>
     <button class="cerrar" data-acc="cerrarMozo" aria-label="Cerrar">×</button>
-    <p class="kicker rojo">Mesa ${S.mesa.numero}</p>
     <h2 id="t-mozo">¿En qué te ayudamos?</h2>
     <button class="opcion" data-acc="llamar" data-t="mozo">${ICONOS.campana}<span><b>Llamar al mozo</b><small>Se acerca a tu mesa</small></span>${ok('mozo')}</button>
     <button class="opcion" data-acc="ir" data-p="pago" ${total ? '' : 'disabled'}>${ICONOS.recibo}<span><b>Pedir la cuenta</b><small>${total ? `Total ${soles(total)} · eliges cómo pagar` : 'Primero haz tu pedido'}</small></span>${ok('cuenta')}</button>
@@ -410,7 +450,6 @@ function vistaCarrito() {
       <span class="precio">${soles(c.cantidad * precioDe(d, c.tamano))}</span></li>`;
   }).join('');
   return `<main class="contenedor angosto pagina">
-    <p class="kicker rojo">${S.mesa ? 'Mesa ' + S.mesa.numero : 'Tu pedido'}</p>
     <h1 class="titulo-pagina">${S.editando ? 'Cambiar mi pedido' : 'Tu pedido'}</h1>
     ${S.editando ? `<p class="aviso">Estás cambiando el pedido N° ${numPedido(S.editando)}. La cocina todavía no lo empezó.</p>` : ''}
     ${cuenta ? `<div class="panel"><ul class="lineas">${renglones}</ul>
@@ -438,7 +477,7 @@ function vistaPedido() {
   const puedePagar = totalCuenta() > 0;
   return `<main class="contenedor medio pagina"><div class="estado-zona">
     <section class="panel estado-sello" aria-live="polite">
-      <p class="kicker">Pedido N° ${numPedido(p.id)} · Mesa ${p.mesa ?? ''} · ${hora(p.created_at)}</p>
+      <p class="meta-pedido">Pedido N° ${numPedido(p.id)} · Mesa ${p.mesa ?? ''} · ${hora(p.created_at)}</p>
       <span class="estado-grande ${E.color} ${animar ? 'nuevo-sello' : ''}">${E.sello}</span>
       <p class="estado-texto">${E.texto}</p>
       <ol class="pasos" aria-label="Avance del pedido">${pasos}</ol>
@@ -462,16 +501,15 @@ function vistaPago() {
   const total = totalCuenta();
   const L = S.local;
   return `<main class="contenedor angosto pagina">
-    <p class="kicker rojo">Mesa ${S.mesa?.numero ?? ''}</p>
     <h1 class="titulo-pagina">Pedir la cuenta</h1>
-    <div class="panel centro"><p class="kicker">Total de la mesa ${S.mesa?.numero ?? ''}</p><p class="pago-total">${soles(total)}</p>
+    <div class="panel centro"><p class="etiqueta-total">Total de la mesa ${S.mesa?.numero ?? ''}</p><p class="pago-total">${soles(total)}</p>
       ${otrosPidieron() ? `<p class="pequeno texto-gris" style="margin-top:6px">Incluye lo que pidieron desde otros celulares de la mesa. Lo tuyo: ${soles(totalMio())}</p>` : ''}
       ${S.cuentaMesa?.items?.length ? `<details class="detalle-cuenta"><summary>Ver detalle (${S.cuentaMesa.items.reduce((a, i) => a + i.cantidad, 0)} productos)</summary>
         <ul class="lineas">${S.cuentaMesa.items.map((o) => `<li class="renglon simple"><span class="cant">${o.cantidad}</span><span class="r-cuerpo"><span class="nombre">${esc(o.nombre)}</span></span><span class="precio">${soles(o.cantidad * o.precio_unitario)}</span></li>`).join('')}</ul></details>` : ''}
       ${S.cuentaMesa?.en_cocina ? `<p class="aviso" style="margin-top:10px;text-align:left">Todavía hay ${S.cuentaMesa.en_cocina === 1 ? '1 pedido' : S.cuentaMesa.en_cocina + ' pedidos'} en la cocina. Puedes pedir la cuenta igual; se cobra cuando esté todo listo.</p>` : ''}
     </div>
     ${total ? '' : '<p class="aviso">Tu mesa todavía no tiene nada por pagar.</p>'}
-    <p class="kicker">¿Cómo vas a pagar?</p>
+    <h2 class="sub-pagina">¿Cómo vas a pagar?</h2>
     <div class="metodos grande">${Object.entries(METODOS).map(([k, t]) => `<button class="metodo ${S.metodo === k ? 'activo' : ''}" data-acc="metodo" data-m="${k}" aria-pressed="${S.metodo === k}">${ICONOS['pago_' + k]}${t}</button>`).join('')}</div>
     ${S.metodo === 'yape' && L.qr_yape_url ? `<div class="panel centro qr-pago"><img src="${esc(L.qr_yape_url)}" alt="Código QR para pagar a ${esc(L.nombre)}"><p>Escanea y paga ${soles(total)}. Luego muestra la constancia al mozo.</p></div>` : ''}
     ${S.metodo === 'yape' && !L.qr_yape_url ? `<p class="aviso">El mozo te acerca el QR de Yape o Plin a la mesa.</p>` : ''}

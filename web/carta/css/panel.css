@@ -1,0 +1,239 @@
+/* =========================================================
+   PANEL DEL DUEÑO · "El pase de día"
+   Claro como el mostrador de acero con luz de local: fondo gris acero claro,
+   hojas blancas con sombra suave, tinta casi negra.
+   El rojo tomate solo para la acción principal, lo elegido y lo urgente.
+   Una sola familia (Schibsted Grotesk) con números tabulares.
+   Se carga solo en admin.html, después de estilos.css.
+   ========================================================= */
+body.dueno {
+  --fondo: #EDEFF1;   /* gris acero claro, como el mostrador */
+  --superficie: #FFFFFF;
+  --superficie-2: #F5F6F8;
+  --superficie-3: #E5E8EC;
+  --lateral: #F8F9FA;
+  --linea: rgba(30, 25, 22, .09);
+  --linea-fuerte: rgba(30, 25, 22, .18);
+  --texto: #1E1916;
+  --texto-2: #5C534D;   /* 7:1 sobre blanco */
+  --texto-3: #736A64;   /* 5:1 sobre blanco */
+  --rojo: #C2341C;      /* 5.5:1 con texto blanco */
+  --rojo-osc: #A92A14;
+  --rojo-suave: #FCEBE6;
+  --rojo-texto: #A92A14;
+  --verde: #1B7F47;
+  --verde-suave: #E5F4EB;
+  --ambar: #F2A93B;
+  --ambar-suave: #FDF1DC;
+  --ambar-texto: #8A5200;
+  --sombra: 0 1px 2px rgba(30, 25, 22, .06), 0 12px 32px -14px rgba(30, 25, 22, .22);
+  --sombra-chica: 0 1px 2px rgba(30, 25, 22, .05), 0 4px 14px -8px rgba(30, 25, 22, .16);
+  color-scheme: light;
+  background: var(--fondo); background-image: none; color: var(--texto);
+}
+body.dueno ::selection { background: #F7C9BD; color: var(--texto); }
+html:has(body.dueno) { scrollbar-color: #CFC7BF transparent; }
+
+/* Piezas compartidas, en versión clara */
+.dueno .btn-primario { background: var(--rojo); box-shadow: 0 6px 14px -8px rgba(169, 42, 20, .6); }
+.dueno .btn-primario:hover { background: var(--rojo-osc); }
+.dueno .btn-borde { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
+.dueno .btn-borde:hover { background: var(--superficie-2); }
+.dueno .btn-peligro { color: var(--rojo-texto); box-shadow: inset 0 0 0 1px #E8B4A8; }
+.dueno .btn-peligro:hover { background: var(--rojo-suave); }
+.dueno .btn-icono { background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--linea); }
+.dueno .btn-icono:hover { background: var(--superficie-3); }
+.dueno .campo input, .dueno .campo textarea, .dueno .campo select { background: var(--superficie); }
+.dueno .campo input:hover:not(:focus), .dueno .campo textarea:hover:not(:focus), .dueno .campo select:hover:not(:focus) { border-color: rgba(30, 25, 22, .32); }
+.dueno .chip { background: var(--superficie-3); }
+.dueno .chip-amarilla { background: var(--ambar-suave); color: var(--ambar-texto); }
+.dueno .chip-rosada, .dueno .chip-tinta { background: var(--rojo-suave); color: var(--rojo-texto); }
+.dueno .chip-verde { background: var(--verde-suave); color: var(--verde); }
+.dueno .aviso { background: var(--ambar-suave); color: var(--ambar-texto); }
+.dueno .aviso-error { background: var(--rojo-suave); color: var(--rojo-texto); }
+.dueno .aviso.ok { background: var(--verde-suave); color: var(--verde); }
+.dueno .texto-aviso, .texto-aviso { color: var(--ambar-texto, #FFD394); font-weight: 600; }
+.dueno .vacio { background: var(--superficie-2); border-color: var(--linea-fuerte); }
+.dueno .marca-logo { background: var(--rojo); }
+.dueno tbody tr:hover td { background: var(--superficie-2); }
+.dueno .tabla-wrap, .dueno .tarjeta, .dueno .ops-col, .dueno .mesa-card, .dueno .cifras, .dueno .tareas, .dueno .comanda-hoja { box-shadow: var(--sombra-chica); }
+.dueno .mini-ticket { background: var(--superficie-2); border: 1px solid var(--linea); }
+.dueno .tarea .marca-ok { color: #fff; }
+.dueno .pendiente.tarde .pend-mesa { background: var(--rojo-suave); color: var(--rojo-texto); box-shadow: inset 0 0 0 2px var(--rojo); }
+.dueno .fila-plato.agotado .int-txt { color: var(--rojo-texto); }
+.dueno .riel::after { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.dueno .pendiente-config summary { background: var(--ambar-suave); color: var(--ambar-texto); }
+.dueno .mesa-card.ocupada .estado-mesa { background: var(--verde-suave); color: var(--verde); }
+.dueno .mesa-card.cuenta .estado-mesa { background: var(--verde); color: #fff; }
+.dueno .mesa-card.cuenta { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde), var(--sombra-chica); }
+.dueno .mesa-card.mozo { box-shadow: 0 0 0 1px var(--ambar), var(--sombra-chica); }
+.dueno .modal-fondo { background: rgba(30, 25, 22, .38); }
+.dueno .modal-pie { background: var(--superficie); }
+.dueno .cerrar { background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--linea); }
+.dueno .cerrar:hover { background: var(--superficie-3); }
+.dueno .aviso-llamada { background: var(--superficie); box-shadow: var(--sombra); }
+.dueno .aviso-llamada.cuenta { border-color: var(--verde); }
+.dueno .aviso-llamada.cuenta .pend-mesa, .dueno .pendiente.cuenta .pend-mesa { background: var(--verde); }
+.dueno .login-caja { box-shadow: var(--sombra); }
+.dueno th { color: var(--texto-3); background: var(--superficie-2); }
+@media (hover: hover) {
+  .dueno .mesa-card:hover { box-shadow: var(--sombra); border-color: var(--linea-fuerte); }
+  .dueno .mini-ticket:hover { background: var(--superficie); }
+}
+.dueno .mesa-card.mozo, .dueno .mesa-card.cuenta { animation: none; }
+
+/* ---------- Armazón: menú lateral + cuerpo ---------- */
+.dueno .admin { min-height: 100vh; }
+.lateral { display: none; }
+.barra-sup { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; padding-top: max(8px, env(safe-area-inset-top)); background: rgba(237, 239, 241, .88); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--linea); }
+.barra-sup .marca-logo { width: 30px; height: 30px; }
+.barra-sup .ops-nombre { flex: 1; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-sup .btn svg { width: 16px; height: 16px; color: var(--rojo); }
+.dueno .admin-main { max-width: 1280px; margin: 0 auto; padding: 22px 16px calc(96px + env(safe-area-inset-bottom)); }
+
+/* Barra de abajo (celular) */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px max(8px, env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--linea); }
+.tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px; padding: 4px 0 2px; border: 0; background: none; color: var(--texto-3); font-size: 11.5px; font-weight: 600; -webkit-user-select: none; user-select: none; }
+.tabbar button svg { width: 52px; height: 30px; padding: 5px 16px; border-radius: 999px; transition: background-color var(--medio) var(--facil), transform var(--rapido) var(--facil); }
+.tabbar button.activo { color: var(--texto); }
+.tabbar button.activo svg { background: var(--rojo-suave); color: var(--rojo); }
+.tabbar button:active svg { transform: scale(.9); }
+.tabbar .globo { position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; font-size: 11px; box-shadow: 0 0 0 2px #fff; }
+
+/* Hoja "Más" (celular) */
+.mas-fondo { position: fixed; inset: 0; z-index: 45; background: rgba(30, 25, 22, .38); display: flex; align-items: flex-end; animation: fundido .2s var(--facil); }
+.mas-hoja { position: relative; width: 100%; padding: 26px 14px max(18px, env(safe-area-inset-bottom)); background: var(--superficie); border-radius: 24px 24px 0 0; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 2px; animation: subir .35s var(--facil); }
+.mas-hoja .agarre { position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--linea-fuerte); }
+.mas-op { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--texto); font-weight: 600; font-size: 16px; text-decoration: none; text-align: left; }
+.mas-op span { flex: 1; }
+.mas-op svg { color: var(--texto-2); }
+.mas-op:active, .mas-op.activo { background: var(--rojo-suave); }
+.mas-op.activo svg { color: var(--rojo); }
+.lat-grupo { padding: 14px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+
+@media (min-width: 960px) {
+  .dueno .admin { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+  .barra-sup, .tabbar, .mas-fondo { display: none; }
+  .lateral { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 18px 12px; background: var(--lateral); border-right: 1px solid var(--linea); overflow-y: auto; }
+  .dueno:has(.banda-demo) .lateral { height: calc(100vh - 34px); top: 0; }
+  .lat-marca { display: flex; align-items: center; gap: 10px; padding: 4px 10px 12px; }
+  .lat-marca .marca-logo { width: 36px; height: 36px; }
+  .lat-marca b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .lat-marca small { display: block; font-size: 12.5px; color: var(--texto-3); }
+  .lat-nav { display: flex; flex-direction: column; gap: 2px; }
+  .lat-nav button { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--texto-2); font-weight: 600; font-size: 15px; text-align: left; transition: background-color var(--rapido) var(--facil), color var(--rapido) var(--facil); }
+  .lat-nav button span { flex: 1; }
+  .lat-nav button:hover { background: var(--superficie-3); color: var(--texto); }
+  .lat-nav button.activo { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra-chica), inset 0 0 0 1px var(--linea); }
+  .lat-nav button.activo svg { color: var(--rojo); }
+  .lat-nav .globo { animation: none; }
+  .lat-pie { margin-top: auto; display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--linea); }
+  .lat-link { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--texto-2); font-weight: 600; font-size: 14.5px; text-decoration: none; text-align: left; }
+  .lat-link span { flex: 1; }
+  .lat-link:hover { background: var(--superficie-3); color: var(--texto); }
+  .dueno .admin-main { padding: 30px 36px 60px; }
+}
+
+/* ---------- Encabezado de cada sección ---------- */
+.dueno .admin-main > .cab { margin-bottom: 18px; align-items: center; }
+.dueno .admin-main > .cab h1 { font-size: 32px; letter-spacing: -0.035em; flex: 0 1 auto; margin-right: auto; }
+.dueno .admin-main h2.sub { font-size: 19px; letter-spacing: -0.02em; margin: 30px 0 12px; }
+.fecha { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-2); font-weight: 500; }
+.fecha::first-letter { text-transform: uppercase; }
+.vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 4px var(--verde-suave); }
+.dueno .cab .fecha { flex-basis: 100%; order: 3; }
+@media (min-width: 700px) { .dueno .cab .fecha { flex-basis: auto; order: 0; } }
+
+/* Cifras del día: una línea, números tabulares */
+.dueno .cifras { background: var(--superficie); margin-bottom: 16px; }
+.dueno .cifra b { font-size: 26px; }
+.dueno .cifra > span { color: var(--texto-3); font-size: 13px; }
+
+/* ---------- Consola de hoy ---------- */
+.consola { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 1100px) { .consola { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.consola-der { display: grid; gap: 16px; }
+.dueno .ahora { margin: 0; background: var(--superficie); border: 1px solid #F0C98C; box-shadow: 0 0 0 4px var(--ambar-suave), var(--sombra-chica); }
+.dueno .ahora.tranquilo { border-color: var(--linea); box-shadow: var(--sombra-chica); }
+.dueno .ahora h2 { font-size: 20px; letter-spacing: -0.02em; }
+.dueno .ahora h2 span { background: var(--ambar); }
+.dueno .ahora.tranquilo h2 { color: var(--verde); display: flex; align-items: center; gap: 8px; }
+.dueno .ahora.tranquilo h2 svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--verde); color: #fff; }
+.consola .pendientes { grid-template-columns: 1fr; gap: 8px; }
+.dueno .pendiente { background: var(--superficie-2); border: 1px solid var(--linea); }
+.hoja-panel { padding: 16px 18px 18px; border-radius: 18px; background: var(--superficie); border: 1px solid var(--linea); box-shadow: var(--sombra-chica); }
+.hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.hoja-cab h2 { font-size: 18px; letter-spacing: -0.02em; }
+.hoja-cab .btn-texto { color: var(--rojo-texto); padding: 0 10px; }
+
+/* Mesas como platos numerados */
+.platos-mesa { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.plato-mesa { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; border-radius: 14px; border: 1px solid var(--linea); background: var(--superficie); color: var(--texto); transition: transform var(--rapido) var(--facil), box-shadow var(--rapido) var(--facil); }
+.plato-mesa b { font-size: 28px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.plato-mesa span { font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plato-mesa:active { transform: scale(.95); }
+@media (hover: hover) { .plato-mesa:hover { transform: translateY(-2px); box-shadow: var(--sombra-chica); } }
+.plato-mesa.libre { background: var(--superficie-2); border-style: dashed; border-color: var(--linea-fuerte); color: var(--texto-3); }
+.plato-mesa.ocupada { background: var(--texto); border-color: var(--texto); color: #fff; }
+.plato-mesa.ocupada span { color: #E9E2DC; }
+.plato-mesa.mozo { background: var(--ambar); border-color: var(--ambar); color: #2B1A02; }
+.plato-mesa.cuenta { background: var(--verde); border-color: var(--verde); color: #fff; }
+.plato-mesa.tarde { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12.5px; color: var(--texto-2); }
+.ley { display: inline-flex; align-items: center; gap: 6px; }
+.ley::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
+.ley.ocupada::before { background: var(--texto); box-shadow: none; }
+.ley.mozo::before { background: var(--ambar); box-shadow: none; }
+.ley.cuenta::before { background: var(--verde); box-shadow: none; }
+.ley.tarde::before { background: var(--rojo); box-shadow: none; }
+
+/* Caja de hoy por método */
+.metodos-hoy { list-style: none; margin: 0; padding: 0; }
+.metodos-hoy li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--linea); }
+.metodos-hoy li span { display: inline-flex; align-items: center; gap: 10px; color: var(--texto-2); font-weight: 500; }
+.metodos-hoy li span svg { width: 18px; height: 18px; color: var(--texto-3); }
+.metodos-hoy li b { font-variant-numeric: tabular-nums; font-size: 16px; }
+.metodos-hoy li.total { border-bottom: 0; padding-top: 4px; }
+.metodos-hoy li.total span { color: var(--texto); font-weight: 700; }
+.metodos-hoy li.total b { font-size: 20px; letter-spacing: -0.02em; }
+
+/* Columnas de pedidos en curso */
+.dueno .ops-cols { margin-top: 0; }
+.dueno .ops-col { background: var(--superficie-2); box-shadow: none; }
+.dueno .ops-col .mini-ticket { background: var(--superficie); box-shadow: var(--sombra-chica); }
+
+/* Entrada de sección: corta, solo al cambiar */
+.dueno .admin-main.entra > * { animation-duration: .25s; }
+@media (max-width: 520px) {
+  .dueno .cifra { flex: 1 1 0; padding: 12px 12px; border-top: 0; border-left: 1px solid var(--linea); }
+  .dueno .cifra:first-child { border-left: 0; }
+  .dueno .cifra > span { font-size: 12px; line-height: 1.25; }
+  .dueno .cifra b { font-size: 19px; }
+  .dueno .cifra > small { font-size: 12px; }
+  .dueno .banda-demo { font-size: 10.5px; padding: 6px 12px; }
+}
+/* Etiquetas en la misma letra del panel (sin máquina de escribir) */
+.dueno .kicker, .dueno .estado-mesa, .dueno th, .dueno .ops-col-cab .cuenta, .dueno .tag { font-family: var(--sans); letter-spacing: .04em; font-weight: 700; }
+.dueno .kicker { font-size: 12px; color: var(--texto-3); }
+.dueno .estado-mesa { font-size: 11.5px; border-radius: 999px; padding: 4px 10px; }
+/* Caja: los tres métodos en una fila */
+[id^="cobro-"] .acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+[id^="cobro-"] .acciones .btn { padding: 0 6px; }
+[id^="cobro-"] { scroll-margin-top: 90px; }
+@media (max-width: 520px) {
+  .dueno .cifras:has(.cifra:nth-child(4)) .cifra { flex: 1 1 40%; border-left: 0; border-top: 1px solid var(--linea); }
+  .dueno .cifras:has(.cifra:nth-child(4)) .cifra:nth-child(-n+2) { border-top: 0; }
+  .dueno .cifras:has(.cifra:nth-child(4)) .cifra:nth-child(even) { border-left: 1px solid var(--linea); }
+}
+
+/* ---------- Ajustes de la revisión final ---------- */
+/* "Atiende ahora": borde completo y sombra suave con caída, sin halo */
+.dueno .ahora { box-shadow: 0 14px 30px -18px rgba(138, 82, 0, .45), 0 1px 2px rgba(30, 25, 22, .05); border-color: #E9B867; }
+.vivo { box-shadow: none; }
+/* La consola: a la izquierda lo urgente y los pedidos en curso */
+.consola-izq { display: grid; gap: 0; min-width: 0; }
+.consola-izq .sub { margin-top: 26px; }
+.consola-izq .ops-cols { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+/* Caja: métodos sin cortarse */
+[id^="cobro-"] .acciones { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+[id^="cobro-"] .acciones .btn { white-space: nowrap; font-size: 13.5px; }
