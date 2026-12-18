@@ -207,6 +207,7 @@ function espiarCategorias() {
       $$('.tab').forEach((t) => {
         const on = t.dataset.id === S.cat;
         t.classList.toggle('activo', on);
+        if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
         if (on) t.parentElement.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' });
       });
     });
@@ -297,7 +298,9 @@ function figurita(d, k = 0) {
 
 function vistaCarta() {
   if (!S.platos.length) return `<div class="vacio-total"><h1>La carta está vacía</h1><p>Vuelve en un ratito.</p></div>`;
-  return `<nav class="tabs" aria-label="Categorías"><div class="contenedor tabs-fila">${S.categorias.map((c) => `<button type="button" class="tab pag-${colorCat(c.id)} ${S.cat === c.id ? 'activo' : ''}" data-acc="cat" data-id="${c.id}">${esc(c.nombre)}</button>`).join('')}</div></nav>
+  return `<nav class="tabs" aria-label="Categorías"><div class="contenedor tabs-fila">${S.categorias.map((c) => { const pl = S.platos.filter((p) => p.categoria_id === c.id); return `<button type="button" class="tab pag-${colorCat(c.id)} ${S.cat === c.id ? 'activo' : ''}" data-acc="cat" data-id="${c.id}" ${S.cat === c.id ? 'aria-current="true"' : ''}>
+      <span class="tab-mini ${pl[0] && bebida(pl[0]) ? 'es-bebida' : ''}" aria-hidden="true">${pl[0] ? dibujoPlato(pl[0], S.categorias) : ''}</span>
+      <span class="tab-txt">${esc(c.nombre)}</span></button>`; }).join('')}</div></nav>
     <main class="album" id="carta">
       ${S.mesa ? '' : `<p class="contenedor aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
       ${S.categorias.map((c, n) => {

@@ -9,9 +9,9 @@ const C = { local: null, pedidos: [], vistos: new Set(), sonido: true, conectado
 
 // Cada etapa usa una copia de la comanda: amarilla (nueva), rosada (en cocina), blanca (lista)
 const ETAPAS = [
-  { id: 'nuevo', titulo: 'Nuevos', sello: 'Nuevo', hoja: 'blanca', tono: 'ambar', boton: 'Meter al horno', clase: 'btn-oscuro', sig: 'preparando' },
-  { id: 'preparando', titulo: 'En el horno', sello: 'Horno', hoja: 'blanca', tono: 'rojo', boton: 'Ya está listo', clase: 'btn-primario', sig: 'listo', ant: 'nuevo' },
-  { id: 'listo', titulo: 'Para servir', sello: 'Listo', hoja: 'blanca', tono: 'verde', boton: 'Ya se sirvió', clase: 'btn-verde', sig: 'entregado', ant: 'preparando' }
+  { id: 'nuevo', titulo: 'Nuevos', sello: 'Nuevo', hoja: 'blanca', tono: 'ambar', pag: 'zapallo', boton: 'Meter al horno', clase: 'btn-oscuro', sig: 'preparando' },
+  { id: 'preparando', titulo: 'En el horno', sello: 'Horno', hoja: 'blanca', tono: 'rojo', pag: 'tomate', boton: 'Ya está listo', clase: 'btn-primario', sig: 'listo', ant: 'nuevo' },
+  { id: 'listo', titulo: 'Para servir', sello: 'Listo', hoja: 'blanca', tono: 'verde', pag: 'albahaca', boton: 'Ya se sirvió', clase: 'btn-verde', sig: 'entregado', ant: 'preparando' }
 ];
 
 exigirLogin(app, 'Cocina', async (usuario) => {
@@ -132,7 +132,7 @@ function pintarTablero(recienLlegados = new Set()) {
   $('#tablero').innerHTML = ETAPAS.map((et) => {
     // En todas las columnas, el más antiguo arriba: es el más urgente
     const lista = C.pedidos.filter((p) => p.estado === et.id);
-    return `<section class="columna" aria-label="${et.titulo}">
+    return `<section class="columna pag-${et.pag}" aria-label="${et.titulo}">
       <div class="columna-cab banda tono-${et.tono}"><h2>${et.titulo}</h2><span class="cuenta">${lista.length}</span></div>
       ${lista.length ? lista.map((p) => comanda(p, et, recienLlegados.has(p.id))).join('') : `<p class="vacio">${et.id === 'nuevo' ? 'Sin pedidos nuevos. Suena cuando llegue uno.' : 'Nada por aquí'}</p>`}
     </section>`;
