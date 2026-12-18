@@ -214,28 +214,59 @@ function espiarCategorias() {
   }, { passive: true });
 }
 
+// Actualiza el DOM cambiando solo lo que de verdad cambió (no rearma toda la pantalla).
+// Así tocar un botón responde al instante aunque el celular sea lento.
+function parchar(viejo, nuevo) {
+  const a = viejo.childNodes, b = [...nuevo.childNodes];
+  if (a.length !== b.length) { viejo.replaceChildren(...b); return; }
+  for (let i = 0; i < b.length; i++) {
+    const x = a[i], y = b[i];
+    if (x.isEqualNode(y)) continue;
+    if (x.nodeType === 3 && y.nodeType === 3) { x.nodeValue = y.nodeValue; continue; }
+    const mismosAtributos = x.nodeType === 1 && x.tagName === y.tagName && x.attributes.length === y.attributes.length
+      && [...y.attributes].every((at) => x.getAttribute(at.name) === at.value);
+    if (mismosAtributos && x.tagName !== 'svg' && x.tagName !== 'TEXTAREA') parchar(x, y);
+    else viejo.replaceChild(y, x);
+  }
+}
+const _plantilla = document.createElement('template');
+function dibujarEn(el, html) { _plantilla.innerHTML = html; parchar(el, _plantilla.content); }
+
+// Dos capas: la pantalla de abajo (base) y las hojas de encima (capas)
+let _base, _capas, _baseHtml = '', _capasHtml = '';
 function pintar() {
   const p = S.pantalla;
+  if (!_base) {
+    app.innerHTML = '<div id="base"></div><div id="capas"></div>';
+    _base = $('#base'); _capas = $('#capas');
+  }
   const html = { carta: vistaCarta, carrito: vistaCarrito, pedido: vistaPedido, pago: vistaPago, resena: vistaResena, cancelado: vistaCancelado }[p]();
   const nuevaPantalla = S.pantallaAntes !== p;
   S.pantallaAntes = p;
-  app.innerHTML = barraNav() + html
-    + (p === 'carta' ? barraPedido() : '')
-    + dock()
-    + (S.sel ? fichaPlato() : '')
-    + (S.menuMozo ? hojaMozo() : '')
-    + (S.confirmarCancelar ? modalCancelar() : '');
-  document.body.classList.toggle('sin-scroll', !!(S.sel || S.menuMozo || S.confirmarCancelar));
-  document.body.classList.toggle('con-dock', !!$('.dock'));
-  document.body.classList.toggle('con-barra', !!$('.barra-abajo'));
-  activarArrastre();
+  const base = barraNav() + html + (p === 'carta' ? barraPedido() : '') + dock();
+  const capas = (S.sel ? fichaPlato() : '') + (S.menuMozo ? hojaMozo() : '') + (S.confirmarCancelar ? modalCancelar() : '');
+  if (base !== _baseHtml) {
+    if (nuevaPantalla) _base.innerHTML = base; else dibujarEn(_base, base);
+    _baseHtml = base;
+    if (nuevaPantalla) $('.pagina')?.classList.add('entra');
+    const barra = $('.flotante');
+    const tipo = barra ? barra.className.replace(' aparece', '') : '';
+    if (barra && tipo !== S.barraVista) barra.classList.add('aparece');
+    S.barraVista = tipo;
+    // Espacio abajo para el dock y la barra del pedido (estilo directo: no recalcula toda la página)
+    const abajo = $('.dock') ? ($('.barra-abajo') ? 150 : 76) : ($('.barra-abajo') ? 90 : 0);
+    const pad = abajo ? `calc(${abajo}px + env(safe-area-inset-bottom))` : '';
+    if (_base.style.paddingBottom !== pad) _base.style.paddingBottom = pad;
+  }
+  if (capas !== _capasHtml) {
+    if (S.hojaNueva || !capas) _capas.innerHTML = capas; else dibujarEn(_capas, capas);
+    _capasHtml = capas;
+    activarArrastre();
+  }
+  const bloqueo = S.sel || S.menuMozo || S.confirmarCancelar ? 'hidden' : '';
+  if (document.documentElement.style.overflow !== bloqueo) document.documentElement.style.overflow = bloqueo;
   S.pegado = null;
   S.hojaNueva = false;
-  $('.pagina')?.classList.toggle('entra', nuevaPantalla);
-  const barra = $('.flotante');
-  const tipo = barra ? barra.className : '';
-  if (barra && tipo !== S.barraVista) barra.classList.add('aparece');
-  S.barraVista = tipo.replace(' aparece', '');
   // La primera vez, la carta aparece de a poco
   if (!render.yaEntro && p === 'carta') { render.yaEntro = true; document.body.classList.add('entrada'); setTimeout(() => document.body.classList.remove('entrada'), 1600); }
 }
@@ -277,6 +308,23 @@ const numFigurita = (d) => {
   const orden = S.categorias.flatMap((c) => S.platos.filter((p) => p.categoria_id === c.id));
   return String(orden.indexOf(d) + 1).padStart(2, '0');
 };
+// Los dibujos se arman una sola vez por plato y se reutilizan (son lo más pesado de la pantalla)
+const _dibujos = new Map();
+function dib(d) {
+  const k = d.id + '|' + (d.foto_url || '');
+  if (!_dibujos.has(k)) {
+    let h = dibujoPlato(d, S.categorias);
+    // El dibujo SVG se convierte en una imagen: el navegador lo pinta una vez y lo reutiliza
+    // (miles de piezas SVG menos en la página = toques y desplazamiento más rápidos)
+    if (h.startsWith('<svg')) {
+      const clase = (h.match(/class="([^"]*)"/) || [])[1] || 'dibujo';
+      const svg = h.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ class="[^"]*"/, '').replace(/ aria-hidden="true"/, '');
+      h = `<img class="${clase}" alt="" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`;
+    }
+    _dibujos.set(k, h);
+  }
+  return _dibujos.get(k);
+}
 const llevaDe = (d) => S.carrito.filter((c) => c.plato_id === d.id).reduce((a, c) => a + c.cantidad, 0);
 
 // Figurita: un plato de la carta. Si ya está en tu pedido, brilla.
@@ -284,7 +332,7 @@ function figurita(d, k = 0) {
   const lleva = llevaDe(d);
   const giro = [-1.4, 1.1, .7, -.9, 1.3, -.6][(k + d.nombre.length) % 6];
   return `<button type="button" class="figu ${lleva ? 'brilla' : ''} ${S.pegado === d.id ? 'pega' : ''}" data-acc="abrir" data-id="${d.id}" style="--i:${k};--giro:${giro}deg">
-    <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span>
+    <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dib(d)}</span>
     <span class="figu-num" aria-hidden="true">${numFigurita(d)}</span>
     <span class="figu-mas ${lleva ? 'lleva' : ''}" aria-hidden="true">${lleva ? lleva : ICONOS.mas}</span>
     <span class="figu-pie">
@@ -299,7 +347,7 @@ function figurita(d, k = 0) {
 function vistaCarta() {
   if (!S.platos.length) return `<div class="vacio-total"><h1>La carta está vacía</h1><p>Vuelve en un ratito.</p></div>`;
   return `<nav class="tabs" aria-label="Categorías"><div class="contenedor tabs-fila">${S.categorias.map((c) => { const pl = S.platos.filter((p) => p.categoria_id === c.id); return `<button type="button" class="tab pag-${colorCat(c.id)} ${S.cat === c.id ? 'activo' : ''}" data-acc="cat" data-id="${c.id}" ${S.cat === c.id ? 'aria-current="true"' : ''}>
-      <span class="tab-mini ${pl[0] && bebida(pl[0]) ? 'es-bebida' : ''}" aria-hidden="true">${pl[0] ? dibujoPlato(pl[0], S.categorias) : ''}</span>
+      <span class="tab-mini ${pl[0] && bebida(pl[0]) ? 'es-bebida' : ''}" aria-hidden="true">${pl[0] ? dib(pl[0]) : ''}</span>
       <span class="tab-txt">${esc(c.nombre)}</span></button>`; }).join('')}</div></nav>
     <main class="album" id="carta">
       ${S.mesa ? '' : `<p class="contenedor aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
@@ -325,7 +373,7 @@ function fichaPlato() {
     <span class="agarre" aria-hidden="true"></span>
     <button class="cerrar" data-acc="cerrarFicha" aria-label="Cerrar">×</button>
     <div class="ficha-foto pag-${colorCat(d.categoria_id)}"><div class="figu grande ${llevaDe(d) ? 'brilla' : ''}" aria-hidden="true">
-      <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span><span class="figu-num">${numFigurita(d)}</span></div></div>
+      <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dib(d)}</span><span class="figu-num">${numFigurita(d)}</span></div></div>
     <div class="ficha-info">
       <h2 id="t-ficha">${esc(d.nombre)}</h2>
       ${d.descripcion ? `<p class="ficha-desc">${esc(d.descripcion)}</p>` : ''}
@@ -351,14 +399,14 @@ function barraPedido() {
   const cuenta = cuentaCarrito();
   const ult = ultimoPedido();
   if (cuenta > 0) {
-    return `<div class="barra-abajo"><button class="flotante" data-acc="ir" data-p="carrito">
-      <span class="minis" aria-hidden="true">${[...new Set(S.carrito.map((c) => c.plato_id))].slice(-3).map((id) => { const d = platoPorId(id); return d ? `<span class="mini ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span>` : ''; }).join('')}</span>
+    return `<div class="barra-abajo ${S.mesa ? '' : 'sin-dock'}"><button class="flotante" data-acc="ir" data-p="carrito">
+      <span class="minis" aria-hidden="true">${[...new Set(S.carrito.map((c) => c.plato_id))].slice(-3).map((id) => { const d = platoPorId(id); return d ? `<span class="mini ${bebida(d) ? 'es-bebida' : ''}">${dib(d)}</span>` : ''; }).join('')}</span>
       <span><b>${S.editando ? 'Volver a mi pedido' : 'Ver mi pedido'}</b><small>${cuenta === 1 ? '1 producto' : cuenta + ' productos'}</small></span>
       <strong>${soles(totalCarrito())}</strong></button></div>`;
   }
   if (ult) {
     const E = ESTADOS[ult.estado];
-    return `<div class="barra-abajo"><button class="flotante claro" data-acc="ir" data-p="pedido">
+    return `<div class="barra-abajo ${S.mesa ? '' : 'sin-dock'}"><button class="flotante claro" data-acc="ir" data-p="pedido">
       <span><b>Pedido N° ${numPedido(ult.id)}</b><small>Toca para ver cómo va</small></span><span class="sello ${E.color}">${E.sello}</span></button></div>`;
   }
   return '';
@@ -428,7 +476,7 @@ function vistaCarrito() {
     const d = platoPorId(c.plato_id);
     if (!d) return '';
     return `<li class="renglon">
-      <span class="item-foto chico ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span>
+      <span class="item-foto chico ${bebida(d) ? 'es-bebida' : ''}">${dib(d)}</span>
       <span class="r-cuerpo"><span class="nombre">${nombreLinea(d, c.tamano)}</span>
         ${c.nota ? `<span class="nota">“${esc(c.nota)}”</span>` : ''}
         <span class="controles"><span class="contador chico"><button type="button" data-acc="cmenos" data-i="${i}" aria-label="Quitar uno de ${esc(d.nombre)}">−</button>
