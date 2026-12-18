@@ -1,0 +1,138 @@
+/* =========================================================
+   Cocina · estilo "Álbum de figuritas" (igual que la carta)
+   Se carga DESPUÉS de estilos.css y solo en cocina.html (body.cocina).
+   Tres páginas de color: Nuevos (zapallo), En el horno (tomate),
+   Para servir (albahaca). Cada pedido es una figurita blanca grande,
+   legible a 2 metros. Tipos: Barlow Condensed + Rubik.
+   ========================================================= */
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-display: swap; src: url(../fuentes/barlow-condensed-800i.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 900; font-display: swap; src: url(../fuentes/barlow-condensed-900i.woff2) format('woff2'); }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fuentes/rubik.woff2) format('woff2'); }
+
+body.cocina {
+  --tomate: #D42A22; --albahaca: #13804A; --zapallo: #B4500E;
+  --amarillo: #FFD23F; --amarillo-osc: #F2BA12;
+  --tinta: #22160F; --papel: #FFFFFF;
+  --texto: #22160F; --texto-2: #5E4D45; --texto-3: #85756D;
+  --fondo: #EFE9E5; --superficie: #FFFFFF; --superficie-2: #F5F1EE; --superficie-3: #ECE4DF;
+  --linea: #ECE4DF; --linea-fuerte: #D9CCC5;
+  --rojo: #D42A22; --rojo-osc: #B71D17; --rojo-suave: #FDE6E3;
+  --verde: #13804A; --verde-suave: #DDF3E6; --ambar: #B4500E; --ambar-suave: #FFF0CC;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --sans: 'Rubik', system-ui, -apple-system, sans-serif;
+  --puntos: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .14) 1.1px, transparent 1.6px) 0 0 / 9px 9px;
+  --rebote: cubic-bezier(.34, 1.56, .64, 1);
+  color-scheme: light;
+  background: var(--fondo); color: var(--texto); font-family: var(--sans);
+}
+body.cocina ::selection { background: var(--amarillo); color: var(--tinta); }
+body.cocina :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.cocina .pag-zapallo { --pag: var(--zapallo); --pag-osc: #853A08; }
+.cocina .pag-tomate { --pag: var(--tomate); --pag-osc: #A61A14; }
+.cocina .pag-albahaca { --pag: var(--albahaca); --pag-osc: #0B5C34; }
+
+/* ---------- Barra de arriba ---------- */
+.cocina .cab-cocina { background: #fff; border: 0; box-shadow: 0 10px 20px -16px rgba(40, 6, 0, .55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cocina .cab-cocina .contenedor { min-height: 72px; }
+.cocina .cab-cocina h1 { font: 900 italic 40px/.9 var(--display); text-transform: uppercase; letter-spacing: 0; }
+.cocina .cab-cocina .sub { font-family: var(--sans); font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--texto-3); margin-top: 2px; }
+.cocina .reloj { font: 900 italic 40px/1 var(--display); color: var(--tinta); }
+.cocina .chip { background: var(--superficie-2); color: var(--tinta); font-size: 13px; padding: 7px 12px; }
+.cocina .btn { font-family: var(--sans); border-radius: 14px; }
+.cocina .btn-borde { color: var(--tinta); box-shadow: inset 0 0 0 2px var(--linea-fuerte); }
+.cocina .btn-borde:hover { background: var(--superficie-2); }
+.cocina .btn-borde.bloqueado { background: var(--amarillo); color: #3A0B06; box-shadow: none; }
+.cocina .btn-texto { color: var(--texto-2); }
+.cocina .btn-texto:hover { background: var(--superficie-2); color: var(--tinta); }
+.cocina .banda-demo { font-family: var(--sans); letter-spacing: 0; text-transform: none; font-size: 13.5px; font-weight: 500; background: var(--amarillo); color: #3A0B06; }
+.cocina .banda-demo a { color: #3A0B06; }
+
+/* ---------- Tablero: tres páginas de color ---------- */
+.cocina .fondo-tablero { min-height: calc(100vh - 72px); }
+.cocina .tablero { max-width: 1560px; padding: 18px 14px 22px; gap: 14px; }
+.cocina .columna {
+  gap: 14px; padding: 16px 14px 20px; border-radius: 26px; color: #fff; min-height: 60vh;
+  background: var(--puntos), linear-gradient(172deg, color-mix(in srgb, var(--pag) 88%, #fff), var(--pag) 35%, var(--pag-osc));
+  box-shadow: 0 18px 30px -20px rgba(40, 6, 0, .6);
+}
+.cocina .columna-cab { border: 0; padding: 2px 4px 4px; gap: 12px; }
+.cocina .columna-cab::before { display: none; }
+.cocina .columna-cab h2 { font: 900 italic clamp(34px, 3.2vw, 46px)/.9 var(--display); text-transform: uppercase; letter-spacing: 0; color: #fff; text-shadow: 0 3px 12px rgba(30, 4, 0, .3); }
+.cocina .columna-cab .cuenta {
+  margin-left: auto; min-width: 52px; height: 52px; padding: 0 10px; border-radius: 14px; display: grid; place-items: center;
+  font: 900 italic 34px/1 var(--display); color: #3A0B06; background: linear-gradient(180deg, #FFDC5E, var(--amarillo));
+  transform: rotate(-4deg); box-shadow: 0 8px 14px -8px rgba(30, 4, 0, .6);
+}
+.cocina .columna > .vacio { border: 2px dashed rgba(255, 255, 255, .55); color: #fff; background: none; border-radius: 18px; font-size: 16px; padding: 30px 16px; }
+
+/* ---------- Cada pedido es una figurita grande ---------- */
+.cocina .ticket.papel {
+  position: relative; background: #fff; color: var(--tinta); border: 0; border-radius: 20px; padding: 16px 16px 14px;
+  box-shadow: 0 2px 2px rgba(40, 6, 0, .15), 0 18px 30px -14px rgba(30, 4, 0, .6);
+  -webkit-mask: none; mask: none; clip-path: none;
+}
+.cocina .ticket.papel::before { display: none; }
+.cocina .ticket.papel:nth-of-type(odd) { transform: rotate(-.6deg); }
+.cocina .ticket.papel:nth-of-type(even) { transform: rotate(.5deg); }
+@media (hover: hover) { .cocina .ticket.papel:hover { transform: rotate(0) translateY(-3px); } }
+.cocina .ticket.papel .arriba-ticket { border-bottom: 2px dashed var(--linea-fuerte); padding-bottom: 12px; align-items: center; }
+.cocina .ticket.papel .mesa {
+  display: inline-block; font: 900 italic 46px/.9 var(--display); text-transform: uppercase; color: #fff;
+  background: var(--pag); padding: 6px 12px 4px; border-radius: 12px; box-shadow: 0 6px 12px -6px var(--pag-osc);
+}
+.cocina .ticket.papel .meta { font-family: var(--sans); font-size: 14px; letter-spacing: 0; color: var(--texto-2); margin-top: 8px; }
+.cocina .ticket.papel .timer { font: 800 italic 26px/1 var(--display); padding: 8px 12px; border-radius: 12px; background: var(--superficie-2); color: var(--tinta); }
+.cocina .ticket.papel .timer svg { width: 18px; height: 18px; }
+.cocina .ticket.papel .timer.ambar { background: var(--amarillo); color: #3A0B06; }
+.cocina .ticket.papel .timer.rojo { background: var(--tomate); color: #fff; animation: urge 1.4s ease-in-out infinite; }
+.cocina .ticket.papel .timer.verde { background: var(--albahaca); color: #fff; }
+@keyframes urge { 50% { transform: scale(1.06); } }
+.cocina .sello-etapa { display: none; }
+.cocina .ticket.papel .nota-pedido { background: var(--ambar-suave); color: #6B3F00; border-radius: 12px; font-size: 17px; }
+
+.cocina .items-ticket li { border-bottom: 1px solid var(--linea); padding: 10px 4px; border-radius: 10px; }
+.cocina .items-ticket .cant {
+  min-width: 44px; height: 44px; border-radius: 10px; font: 900 italic 28px/1 var(--display);
+  background: var(--amarillo); color: #3A0B06; transform: rotate(-3deg);
+}
+.cocina .items-ticket .nombre { font: 800 italic 26px/1.05 var(--display); text-transform: uppercase; letter-spacing: 0; }
+.cocina .items-ticket .nombre em { font-family: var(--sans); font-style: normal; font-size: 12.5px; letter-spacing: .06em; background: var(--tomate); color: #fff; padding: 3px 7px; border-radius: 6px; vertical-align: middle; }
+.cocina .items-ticket .nota { font-size: 18px; color: #A61A14; }
+.cocina .items-ticket li[data-tachar]:hover { background: var(--superficie-2); }
+.cocina .items-ticket li.hecho { opacity: .5; }
+.cocina .items-ticket li.hecho .cant { background: var(--albahaca); color: #fff; }
+
+.cocina .ticket.papel .acciones-ticket { gap: 6px; }
+.cocina .ticket.papel .btn-grande { min-height: 58px; font-size: 18px; font-weight: 700; }
+.cocina .ticket.papel .btn-oscuro { background: var(--tinta); color: #fff; }
+.cocina .ticket.papel .btn-oscuro:hover { background: #000; }
+.cocina .ticket.papel .btn-primario { background: linear-gradient(180deg, #FFDC5E, var(--amarillo) 55%, var(--amarillo-osc)); color: #3A0B06; box-shadow: inset 0 -2px 0 rgba(120, 70, 0, .22), 0 10px 20px -12px rgba(60, 20, 0, .6); }
+.cocina .btn-verde { background: var(--albahaca); color: #fff; }
+.cocina .btn-verde:hover { background: #0F6E3F; }
+.cocina .deshacer { color: var(--texto-2); font-family: var(--sans); }
+
+/* Pedido nuevo: llega cayendo como figurita y pide atención */
+.cocina .ticket.papel.llega { animation: cae-ticket .7s var(--rebote) both; }
+@keyframes cae-ticket { from { opacity: 0; transform: translateY(-24px) rotate(-6deg) scale(1.05); } }
+.cocina .ticket.papel.sin-empezar { animation: none; box-shadow: 0 0 0 4px var(--amarillo), 0 18px 30px -14px rgba(30, 4, 0, .6); }
+
+/* Ayuda de abajo */
+.cocina .fondo-tablero > p { color: var(--texto-2); }
+
+/* Empezar turno */
+.cocina .capa-turno { background: rgba(30, 6, 2, .6); }
+.cocina .turno-caja { background: var(--puntos), linear-gradient(172deg, #E5392F, var(--tomate) 40%, #A61A14); border-radius: 28px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6); }
+.cocina .turno-caja b { font: 900 italic 52px/.9 var(--display); text-transform: uppercase; letter-spacing: 0; }
+.cocina .turno-icono { background: var(--amarillo); color: #3A0B06; }
+
+/* Ingreso (si se usa la cuenta real) */
+.cocina .login-caja { background: #fff; border: 0; box-shadow: 0 24px 50px -24px rgba(40, 6, 0, .5); }
+.cocina .login-caja h1 { font: 900 italic 48px/.9 var(--display); text-transform: uppercase; letter-spacing: 0; }
+.cocina .campo input { background: var(--superficie-2); color: var(--tinta); border-color: var(--linea); }
+.cocina #toast { background: var(--tinta); color: #fff; font-family: var(--sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cocina *, .cocina *::before, .cocina *::after { animation: none !important; transition: none !important; }
+}
+@media (min-width: 700px) { .cocina .tablero { align-items: stretch; } .cocina .columna { justify-content: flex-start; } }
+@media (max-width: 599px) { .cocina .reloj { display: none; } }

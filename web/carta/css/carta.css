@@ -162,16 +162,26 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 @media (max-width: 420px) { .marca small { display: none; } }
 
 .tabs { position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 19; background: #fff; box-shadow: 0 10px 18px -14px rgba(40, 6, 0, .5); }
-.tabs-fila { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-top: 4px; padding-bottom: 12px; }
-.tabs-fila::-webkit-scrollbar { display: none; }
-.tab {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px;
-  border: 0; background: var(--gris); color: var(--tinta); font-weight: 600; font-size: 14.5px; white-space: nowrap;
-  transition: background-color .25s var(--facil), color .25s var(--facil), transform .15s var(--facil);
+.tabs-fila {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(96px, 1fr); gap: 6px;
+  overflow-x: auto; scrollbar-width: none; padding-top: 2px; padding-bottom: 10px;
 }
-.tab::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--pag); transition: background-color .25s; }
-.tab.activo { background: var(--pag); color: #fff; }
-.tab.activo::before { background: #fff; }
+.tabs-fila::-webkit-scrollbar { display: none; }
+/* Cada categoría es un botón grande con su figurita: todas a la vista, sin deslizar */
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 66px; padding: 7px 6px 6px; border-radius: 14px; text-align: center;
+  border: 2px solid transparent; background: var(--gris); color: var(--tinta);
+  transition: background-color .25s var(--facil), color .25s var(--facil), transform .15s var(--facil), box-shadow .25s var(--facil);
+}
+.tab-mini {
+  flex-shrink: 0; width: 30px; height: 30px; padding: 2px; border-radius: 8px; background: #fff;
+  box-shadow: 0 2px 5px -1px rgba(60, 20, 0, .35); transform: rotate(-4deg); transition: transform .3s var(--rebote);
+}
+.tab-mini svg, .tab-mini img { width: 100%; height: 100%; display: block; border-radius: 7px; background: radial-gradient(circle, #FFEDB5, #F7BC4C); object-fit: cover; }
+.tab-mini.es-bebida svg { background: radial-gradient(circle, #F1FAFF, #BDE3F7); }
+.tab-txt { font-weight: 600; font-size: 13px; line-height: 1.1; text-wrap: balance; }
+.tab.activo { background: var(--pag); color: #fff; box-shadow: 0 8px 16px -10px var(--pag-osc); }
+.tab.activo .tab-mini { transform: rotate(3deg) scale(1.06); }
 .tab:active { transform: scale(.96); }
 @media (hover: hover) { .tab:not(.activo):hover { background: var(--linea); } }
 
@@ -181,7 +191,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .album { padding-bottom: 8px; }
 .aviso-mesa { margin-top: 14px; }
 .pagina-album {
-  position: relative; color: #fff; padding: 18px 0 36px; scroll-margin-top: 112px;
+  position: relative; color: #fff; padding: 18px 0 36px; scroll-margin-top: 124px;
   background: var(--puntos), linear-gradient(172deg, color-mix(in srgb, var(--pag) 88%, #fff) 0%, var(--pag) 38%, var(--pag-osc) 100%);
 }
 /* Las páginas se apilan como hojas del álbum */
@@ -566,4 +576,11 @@ body:not(.con-dock) .barra-abajo { bottom: 0; padding-bottom: max(14px, env(safe
   .pag-cab h2 { font-size: 76px; }
   .pag-cuenta { align-items: flex-start; }
   .figus { margin-top: 6px; }
+}
+
+/* Compu: categorías en fila, figurita a la izquierda */
+@media (min-width: 700px) {
+  .tabs-fila { grid-auto-columns: minmax(150px, 230px); justify-content: start; }
+  .tab { flex-direction: row; justify-content: flex-start; min-height: 52px; padding: 7px 14px 7px 9px; text-align: left; gap: 10px; }
+  .tab-txt { font-size: 14.5px; }
 }
