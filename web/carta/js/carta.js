@@ -35,13 +35,10 @@ const S = {
   categorias: [],
   platos: [],
   pantalla: 'carta',   // carta | carrito | pedido | pago | resena | cancelado
-  destacado: 0,        // pizza que se muestra en la portada
-  giro: 0,             // grados que lleva girada la tabla de la portada
-  giroAntes: 0,        // para animar el giro desde donde estaba
-  cambioPizza: false,
+  pegado: null,        // figurita recién agregada (se anima al pegarse)
   hojaNueva: false,    // anima la hoja solo cuando se abre, no en cada cambio
   barraVista: '',      // anima la barra de abajo solo cuando aparece o cambia de tipo
-  pantallaAntes: '',  // true justo después de pasar a otra pizza (anima el texto)
+  pantallaAntes: '',
   cat: null,
   sel: null,           // plato abierto en la ficha
   tamano: 'normal',
@@ -81,11 +78,9 @@ const catDe = (p) => S.categorias.find((c) => c.id === p.categoria_id);
 const bebida = (p) => esBebida(p, S.categorias);
 const precioDe = (p, tamano) => Number(tamano === 'grande' && p.precio_grande ? p.precio_grande : p.precio);
 const etiquetas = (txt) => String(txt || '').split(',').map((x) => x.trim()).filter(Boolean);
-// Precio corto para la portada: "S/ 32" o "S/ 32.50"
+// Precio corto: "S/ 32" o "S/ 32.50"
 const precioCorto = (n) => 'S/ ' + (Number(n) % 1 ? Number(n).toFixed(2) : Number(n));
 
-// Pizzas para la portada (lo que no es bebida)
-const destacados = () => S.platos.filter((p) => !bebida(p)).slice(0, 6);
 
 // ---------- 3. Cargar datos ----------
 async function iniciar() {
@@ -194,22 +189,28 @@ function render() {
   espiarCategorias();
 }
 
-// Al bajar por la carta, se marca la categoría que estás viendo
+// Al bajar por la carta, se marca la página (categoría) que estás viendo
 function espiarCategorias() {
-  espiarCategorias.obs?.disconnect();
-  const secciones = $$('.seccion');
-  if (!secciones.length || !('IntersectionObserver' in window)) return;
-  espiarCategorias.obs = new IntersectionObserver((ents) => {
-    const vis = ents.filter((x) => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-    if (!vis) return;
-    S.cat = vis.target.id.slice(4);
-    $$('.tab').forEach((t) => {
-      const on = t.dataset.id === S.cat;
-      t.classList.toggle('activo', on);
-      if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (espiarCategorias.listo) return;
+  espiarCategorias.listo = true;
+  let pendiente = false;
+  window.addEventListener('scroll', () => {
+    if (pendiente || S.pantalla !== 'carta') return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      pendiente = false;
+      const linea = innerHeight * 0.4;
+      const paginas = $$('.pagina-album');
+      const vista = paginas.filter((x) => x.getBoundingClientRect().top <= linea).pop() || paginas[0];
+      if (!vista || vista.id.slice(4) === S.cat) return;
+      S.cat = vista.id.slice(4);
+      $$('.tab').forEach((t) => {
+        const on = t.dataset.id === S.cat;
+        t.classList.toggle('activo', on);
+        if (on) t.parentElement.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' });
+      });
     });
-  }, { rootMargin: '-140px 0px -55% 0px' });
-  secciones.forEach((x) => espiarCategorias.obs.observe(x));
+  }, { passive: true });
 }
 
 function pintar() {
@@ -227,10 +228,7 @@ function pintar() {
   document.body.classList.toggle('con-dock', !!$('.dock'));
   document.body.classList.toggle('con-barra', !!$('.barra-abajo'));
   activarArrastre();
-  // La tabla gira desde donde estaba hasta su nueva posición
-  const tabla = $('.pizza-gira');
-  if (tabla && S.giroAntes !== S.giro) requestAnimationFrame(() => requestAnimationFrame(() => { tabla.style.transform = `rotate(${S.giro}deg)`; S.giroAntes = S.giro; }));
-  S.cambioPizza = false;
+  S.pegado = null;
   S.hojaNueva = false;
   $('.pagina')?.classList.toggle('entra', nuevaPantalla);
   const barra = $('.flotante');
@@ -270,64 +268,48 @@ function pastillaPedido() {
   return `<button class="pastilla pastilla-pedido" data-acc="ir" data-p="carrito" aria-label="Ver mi pedido, ${n} productos">Pedido <i>${n}</i></button>`;
 }
 
-// Portada: la pizza destacada girando sobre su tabla
-function portada() {
-  const lista = destacados();
-  if (!lista.length) return '';
-  const i = S.destacado % lista.length;
-  const d = lista[i];
-  const anillo = `${S.local.nombre} · horno a leña · masa de 48 horas · `.toUpperCase();
-  return `<section class="horno" aria-label="Pizzas destacadas">
-    <div class="contenedor horno-grid">
-      <div class="horno-texto ${S.cambioPizza ? 'cambia' : ''}" aria-live="polite">
-        <h1 class="horno-nombre">${esc(d.nombre)}</h1>
-        ${d.descripcion ? `<p class="horno-desc">${esc(d.descripcion)}</p>` : ''}
-        <div class="tags">${etiquetas(d.ingredientes).slice(0, 5).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-        <div class="horno-accion">
-          <span class="horno-precio">${precioCorto(d.precio)}${d.precio_grande ? `<small>grande ${precioCorto(d.precio_grande)}</small>` : ''}</span>
-          <button class="btn btn-primario" data-acc="abrir" data-id="${d.id}">Ver y pedir</button>
-        </div>
-        <div class="horno-nav">
-          <button class="flecha" data-acc="anterior" aria-label="Pizza anterior">${ICONOS.atras}</button>
-          <span class="puntitos">${lista.map((_, k) => `<button data-acc="ira" data-n="${k}" class="${k === i ? 'activo' : ''}" aria-label="Ver pizza ${k + 1}"></button>`).join('')}</span>
-          <button class="flecha der" data-acc="siguiente" aria-label="Pizza siguiente">${ICONOS.atras}</button>
-        </div>
-      </div>
-      <div class="tabla-wrap-pizza">
-        <div class="tabla">
-          <svg class="anillo" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="circ" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs>
-            <text><textPath href="#circ" textLength="1100">${esc(anillo)}</textPath></text></svg>
-          <div class="pizza-gira" style="transform:rotate(${S.giroAntes}deg)"><div class="pizza-lenta">${dibujoPlato(d, S.categorias)}</div></div>
-        </div>
-      </div>
-    </div>
-  </section>`;
-}
+// Colores de página del álbum: cada categoría tiene el suyo
+const PAGINAS = ['tomate', 'albahaca', 'chicha', 'cobalto', 'mostaza'];
+const colorCat = (catId) => PAGINAS[Math.max(0, S.categorias.findIndex((c) => c.id === catId)) % PAGINAS.length];
+// Número de figurita: el orden del plato en toda la carta (01, 02, ...)
+const numFigurita = (d) => {
+  const orden = S.categorias.flatMap((c) => S.platos.filter((p) => p.categoria_id === c.id));
+  return String(orden.indexOf(d) + 1).padStart(2, '0');
+};
+const llevaDe = (d) => S.carrito.filter((c) => c.plato_id === d.id).reduce((a, c) => a + c.cantidad, 0);
 
-function filaPlato(d, k = 0) {
-  const lleva = S.carrito.filter((c) => c.plato_id === d.id).reduce((a, c) => a + c.cantidad, 0);
-  return `<button type="button" class="item" data-acc="abrir" data-id="${d.id}" style="--i:${k}">
-    <span class="item-foto ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span>
-    <span class="item-cuerpo">
-      <span class="item-nombre">${esc(d.nombre)}</span>
-      ${d.ingredientes ? `<span class="item-ing">${esc(etiquetas(d.ingredientes).join(' · '))}</span>` : d.descripcion ? `<span class="item-ing">${esc(d.descripcion)}</span>` : ''}
+// Figurita: un plato de la carta. Si ya está en tu pedido, brilla.
+function figurita(d, k = 0) {
+  const lleva = llevaDe(d);
+  const giro = [-1.4, 1.1, .7, -.9, 1.3, -.6][(k + d.nombre.length) % 6];
+  return `<button type="button" class="figu ${lleva ? 'brilla' : ''} ${S.pegado === d.id ? 'pega' : ''}" data-acc="abrir" data-id="${d.id}" style="--i:${k};--giro:${giro}deg">
+    <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span>
+    <span class="figu-num" aria-hidden="true">${numFigurita(d)}</span>
+    <span class="figu-mas ${lleva ? 'lleva' : ''}" aria-hidden="true">${lleva ? lleva : ICONOS.mas}</span>
+    <span class="figu-pie">
+      <span class="figu-nombre">${esc(d.nombre)}</span>
+      <span class="figu-precio">${d.precio_grande ? '<small>desde</small> ' : ''}${precioCorto(d.precio)}</span>
     </span>
-    <span class="item-precio">${precioCorto(d.precio)}</span>
-    <span class="item-mas ${lleva ? 'lleva' : ''}" aria-hidden="true">${lleva ? lleva : ICONOS.mas}</span>
+    ${d.ingredientes ? `<span class="figu-ing">${esc(etiquetas(d.ingredientes).join(' · '))}</span>` : ''}
     ${lleva ? `<span class="oculto-visual">, llevas ${lleva}</span>` : ''}
   </button>`;
 }
 
 function vistaCarta() {
   if (!S.platos.length) return `<div class="vacio-total"><h1>La carta está vacía</h1><p>Vuelve en un ratito.</p></div>`;
-  return `${portada()}
-    <main class="carta contenedor" id="carta">
-      ${S.mesa ? '' : `<p class="aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
-      <h2 class="titulo-carta">La carta</h2>
-      <nav class="tabs" aria-label="Categorías">${S.categorias.map((c) => `<button type="button" class="tab ${S.cat === c.id ? 'activo' : ''}" data-acc="cat" data-id="${c.id}">${esc(c.nombre)}</button>`).join('')}</nav>
-      <div class="columnas">${S.categorias.map((c) => `<section class="seccion" id="cat-${c.id}" aria-labelledby="t-${c.id}">
-        <h3 id="t-${c.id}" class="seccion-titulo">${esc(c.nombre)}<span>${S.platos.filter((p) => p.categoria_id === c.id).length}</span></h3>
-        <div class="lista">${S.platos.filter((p) => p.categoria_id === c.id).map((d, k) => filaPlato(d, k)).join('')}</div></section>`).join('')}</div>
+  return `<nav class="tabs" aria-label="Categorías"><div class="contenedor tabs-fila">${S.categorias.map((c) => `<button type="button" class="tab pag-${colorCat(c.id)} ${S.cat === c.id ? 'activo' : ''}" data-acc="cat" data-id="${c.id}">${esc(c.nombre)}</button>`).join('')}</div></nav>
+    <main class="album" id="carta">
+      ${S.mesa ? '' : `<p class="contenedor aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
+      ${S.categorias.map((c, n) => {
+        const platos = S.platos.filter((p) => p.categoria_id === c.id);
+        return `<section class="pagina-album pag-${colorCat(c.id)}" id="cat-${c.id}" aria-labelledby="t-${c.id}"><div class="contenedor">
+          <header class="pag-cab"><h2 id="t-${c.id}">${esc(c.nombre)}</h2>
+            ${(() => { const tengo = platos.filter((d) => llevaDe(d)).length; return tengo
+              ? `<span class="pag-cuenta tengo">${tengo}/${platos.length}<small>en tu pedido</small></span>`
+              : `<span class="pag-cuenta">${platos.length} ${platos.length === 1 ? 'opción' : 'opciones'}<small>Página ${n + 1}</small></span>`; })()}</header>
+          <div class="figus">${platos.map((d, k) => figurita(d, k)).join('')}</div>
+        </div></section>`;
+      }).join('')}
     </main>`;
 }
 
@@ -339,7 +321,8 @@ function fichaPlato() {
   return `<div class="hoja-fondo ${S.hojaNueva ? 'abre' : ''}" data-acc="cerrarFicha"><div class="hoja ficha" role="dialog" aria-modal="true" aria-labelledby="t-ficha" data-dentro>
     <span class="agarre" aria-hidden="true"></span>
     <button class="cerrar" data-acc="cerrarFicha" aria-label="Cerrar">×</button>
-    <div class="ficha-foto ${bebida(d) ? 'es-bebida' : ''}"><div class="tabla mini">${dibujoPlato(d, S.categorias)}</div></div>
+    <div class="ficha-foto pag-${colorCat(d.categoria_id)}"><div class="figu grande ${llevaDe(d) ? 'brilla' : ''}" aria-hidden="true">
+      <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span><span class="figu-num">${numFigurita(d)}</span></div></div>
     <div class="ficha-info">
       <h2 id="t-ficha">${esc(d.nombre)}</h2>
       ${d.descripcion ? `<p class="ficha-desc">${esc(d.descripcion)}</p>` : ''}
@@ -366,7 +349,8 @@ function barraPedido() {
   const ult = ultimoPedido();
   if (cuenta > 0) {
     return `<div class="barra-abajo"><button class="flotante" data-acc="ir" data-p="carrito">
-      <i>${cuenta}</i><span><b>${S.editando ? 'Volver a mi pedido' : 'Ver mi pedido'}</b><small>${cuenta === 1 ? '1 producto' : cuenta + ' productos'}</small></span>
+      <span class="minis" aria-hidden="true">${[...new Set(S.carrito.map((c) => c.plato_id))].slice(-3).map((id) => { const d = platoPorId(id); return d ? `<span class="mini ${bebida(d) ? 'es-bebida' : ''}">${dibujoPlato(d, S.categorias)}</span>` : ''; }).join('')}</span>
+      <span><b>${S.editando ? 'Volver a mi pedido' : 'Ver mi pedido'}</b><small>${cuenta === 1 ? '1 producto' : cuenta + ' productos'}</small></span>
       <strong>${soles(totalCarrito())}</strong></button></div>`;
   }
   if (ult) {
@@ -455,7 +439,7 @@ function vistaCarrito() {
     ${cuenta ? `<div class="panel"><ul class="lineas">${renglones}</ul>
         <div class="comanda-total"><span>Total</span><span>${soles(totalCarrito())}</span></div></div>`
       : `<p class="vacio">Todavía no agregaste nada. <a href="#" data-acc="ir" data-p="carta">Ver la carta</a></p>`}
-    <a href="#" class="enlace" data-acc="ir" data-p="carta">+ Agregar más</a>
+    <a href="#" class="enlace" data-acc="ir" data-p="carta">${ICONOS.mas}Agregar más</a>
     <label class="campo">Nota para todo el pedido <span class="ayuda">Opcional. Ej: traer las bebidas primero</span>
       <input id="notaPedido" maxlength="500" value="${esc(S.notaPedido)}"></label>
     <button class="btn btn-primario btn-grande" data-acc="enviar" ${cuenta && !S.enviando ? '' : 'disabled'}>
@@ -492,7 +476,7 @@ function vistaPedido() {
       <ul class="lineas">${items.map((o) => `<li class="renglon simple"><span class="cant">${o.cantidad}</span><span class="r-cuerpo"><span class="nombre">${esc(o.nombre)}</span>${o.nota ? `<span class="nota">“${esc(o.nota)}”</span>` : ''}</span><span class="precio">${soles(o.cantidad * o.precio_unitario)}</span></li>`).join('')}</ul>
       <div class="comanda-total"><span>Total</span><span>${soles(total)}</span></div>
       ${otrosPidieron() ? `<p class="pequeno texto-gris" style="margin-top:8px">Toda la mesa ${S.mesa?.numero ?? ''} lleva ${soles(S.cuentaMesa.total)}.</p>` : ''}
-      <a href="#" class="enlace" data-acc="ir" data-p="carta">+ Pedir algo más</a>
+      <a href="#" class="enlace" data-acc="ir" data-p="carta">${ICONOS.mas}Pedir algo más</a>
     </section>
   </div></main>`;
 }
@@ -504,7 +488,7 @@ function vistaPago() {
     <h1 class="titulo-pagina">Pedir la cuenta</h1>
     <div class="panel centro"><p class="etiqueta-total">Total de la mesa ${S.mesa?.numero ?? ''}</p><p class="pago-total">${soles(total)}</p>
       ${otrosPidieron() ? `<p class="pequeno texto-gris" style="margin-top:6px">Incluye lo que pidieron desde otros celulares de la mesa. Lo tuyo: ${soles(totalMio())}</p>` : ''}
-      ${S.cuentaMesa?.items?.length ? `<details class="detalle-cuenta"><summary>Ver detalle (${S.cuentaMesa.items.reduce((a, i) => a + i.cantidad, 0)} productos)</summary>
+      ${S.cuentaMesa?.items?.length ? `<details class="detalle-cuenta"><summary>${ICONOS.atras}Ver detalle (${S.cuentaMesa.items.reduce((a, i) => a + i.cantidad, 0)} productos)</summary>
         <ul class="lineas">${S.cuentaMesa.items.map((o) => `<li class="renglon simple"><span class="cant">${o.cantidad}</span><span class="r-cuerpo"><span class="nombre">${esc(o.nombre)}</span></span><span class="precio">${soles(o.cantidad * o.precio_unitario)}</span></li>`).join('')}</ul></details>` : ''}
       ${S.cuentaMesa?.en_cocina ? `<p class="aviso" style="margin-top:10px;text-align:left">Todavía hay ${S.cuentaMesa.en_cocina === 1 ? '1 pedido' : S.cuentaMesa.en_cocina + ' pedidos'} en la cocina. Puedes pedir la cuenta igual; se cobra cuando esté todo listo.</p>` : ''}
     </div>
@@ -561,7 +545,6 @@ app.addEventListener('click', async (e) => {
   const acc = b.dataset.acc;
   const i = Number(b.dataset.i);
   const antes = S.pantalla;
-  const lista = destacados();
 
   switch (acc) {
     case 'ir':
@@ -573,9 +556,6 @@ app.addEventListener('click', async (e) => {
       else if (S.pantalla === 'carrito' && S.editando) { S.editando = null; S.carrito = []; S.pantalla = 'pedido'; }
       else S.pantalla = 'carta';
       break;
-    case 'siguiente': S.destacado = (S.destacado + 1) % lista.length; S.giro += 120; S.cambioPizza = true; break;
-    case 'anterior': S.destacado = (S.destacado - 1 + lista.length) % lista.length; S.giro -= 120; S.cambioPizza = true; break;
-    case 'ira': { const n = Number(b.dataset.n); S.giro += (n - S.destacado) * 120; S.destacado = n; S.cambioPizza = true; break; }
     case 'cat': {
       S.cat = b.dataset.id;
       $$('.tab').forEach((t) => t.classList.toggle('activo', t === b));
@@ -593,6 +573,7 @@ app.addEventListener('click', async (e) => {
       if (ya) ya.cantidad += S.cant; else S.carrito.push({ plato_id: S.sel.id, tamano: S.tamano, cantidad: S.cant, nota });
       guardar();
       toast(`Agregado: ${S.cant} × ${S.sel.nombre}${S.tamano === 'grande' ? ' grande' : ''}`);
+      S.pegado = S.sel.id;
       S.sel = null;
       if (S.editando) S.pantalla = 'carrito';
       break;
