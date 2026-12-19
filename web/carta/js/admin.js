@@ -150,12 +150,13 @@ function pintar() {
       </div>
     </aside>
     <div class="cuerpo">
-      <header class="barra-sup">
+      <header class="barra-sup sec-${A.seccion}">
         <span class="marca-logo solo-movil" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
         <b class="ops-nombre solo-movil">${esc(L.nombre)}</b>
         <div class="nav-donde solo-compu"><small>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[3] === 'config' ? 'Configurar' : 'Servicio')}</small><b>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[1] || '')}</b></div>
-        <a class="btn btn-borde btn-chico solo-compu nav-primero" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}Ver la carta</a>
-        <a class="btn btn-borde btn-chico" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}Cocina</a>
+        <div class="nav-extra solo-compu" id="nav-extra"></div>
+        <a class="btn btn-borde btn-chico solo-compu" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}Ver la carta</a>
+        <a class="btn btn-borde btn-chico nav-btn-cocina" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}Cocina</a>
       </header>
       <main class="admin-main ${pintar.ultima !== A.seccion ? 'entra' : ''}" id="main">${({ resumen, sala, cocina, caja, platos, categorias, mesas, local })[A.seccion]()}</main>
       <footer class="pie-panel">
@@ -174,6 +175,10 @@ function pintar() {
   pintar.ultima = A.seccion;
   pintarPestanas();
   if (A.seccion === 'mesas') pintarQRs();
+  // En compu, lo que acompaña al título (fecha, avisos, botón principal) sube a la barra de arriba
+  const extra = $('#nav-extra');
+  if (extra) $('#main > .cab')?.querySelectorAll(':scope > :not(h1)').forEach((el) => extra.append(el.cloneNode(true)));
+  if (A.seccion === 'platos') tablaPlatos();
 }
 function pintarPestanas() {
   const n = A.llamadas.length;
@@ -306,7 +311,7 @@ function sala() {
     const estado = cuenta ? ['Pide la cuenta', 'cuenta'] : mozo ? ['Llama al mozo', 'mozo'] : ped.length ? ['Ocupada', 'ocupada'] : ['Libre', 'libre'];
     return `<div class="mesa-card ${estado[1]}">
       <div class="linea"><b class="mesa-n">Mesa ${m.numero}</b><span class="estado-mesa">${estado[0]}</span></div>
-      ${ped.length ? `<p class="pequeno texto-gris">${ped.length} pedido(s) · ${ETIQUETA_ESTADO[ped[0].estado][0]}</p><p class="mesa-total">${soles(total)}</p>` : '<p class="pequeno texto-gris">Sin pedidos</p>'}
+      ${ped.length ? `<p class="pequeno texto-gris">${ped.length === 1 ? '1 pedido' : ped.length + ' pedidos'} · ${ETIQUETA_ESTADO[ped[0].estado][0]}</p><p class="mesa-total">${soles(total)}</p>` : '<p class="pequeno texto-gris">Sin pedidos</p>'}
       ${cuenta ? `<p class="pequeno">Paga con <b>${METODOS[cuenta.metodo_pago] || '—'}</b> · ${hora(cuenta.created_at)}</p>` : ''}
       ${mozo && !cuenta ? `<p class="pequeno">Desde las ${hora(mozo.created_at)}</p>` : ''}
       <div class="acciones">
@@ -363,8 +368,8 @@ function caja() {
         <p class="mesa-total">${soles(t)}</p>
         ${enCocina.length ? `<div class="falta-cocina">${ICONOS.fuego}<span><b>Falta servir ${enCocina.length === 1 ? '1 pedido' : enCocina.length + ' pedidos'}</b>${enCocina.map((p) => `${ETIQUETA_ESTADO[p.estado][0]} · ${Math.floor((Date.now() - new Date(p.created_at)) / 60000)} min`).join(', ')}. Se cobra cuando salga todo.</span>
           <a class="btn btn-chico btn-borde" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Ver cocina</a></div>` : ''}
-        <p class="kicker">${enCocina.length ? 'Cobrar con (cuando esté todo servido)' : 'Cobrar con'}</p>
-        <div class="acciones">${Object.entries(METODOS).map(([k, tx]) => `<button class="btn btn-chico ${pide?.metodo_pago === k ? 'btn-cobrar' : 'btn-borde'}" data-acc="cobrar" data-id="${mid}" data-m="${k}" ${enCocina.length ? 'disabled' : ''}>${tx}</button>`).join('')}</div>
+        ${enCocina.length ? '' : `<p class="kicker">Cobrar con</p>
+        <div class="acciones">${Object.entries(METODOS).map(([k, tx]) => `<button class="btn btn-chico ${pide?.metodo_pago === k ? 'btn-cobrar' : 'btn-borde'}" data-acc="cobrar" data-id="${mid}" data-m="${k}">${tx}</button>`).join('')}</div>`}
       </div>`;
     }).join('')}</div>` : '<p class="vacio">No hay mesas por cobrar.</p>'}
     <h2 class="sub">Movimientos de hoy</h2>
@@ -386,16 +391,46 @@ function platos() {
   return `<div class="cab"><h1>Carta</h1>
       <button class="btn btn-primario" data-acc="nuevoPlato" ${A.categorias.length ? '' : 'disabled title="Primero crea una categoría"'}>+ Nuevo producto</button></div>
     ${!A.categorias.length ? '<p class="aviso">Primero crea al menos una categoría.</p>' : ''}
-    ${A.platos.length ? `<div class="tabla-wrap"><table>
+    ${A.platos.length ? `<div class="tabla-wrap tabla-dt"><div class="dt-filtro-cat" id="dt-cats" role="group" aria-label="Filtrar por categoría">
+        <button type="button" data-cat="" class="${!A.filtroCat ? 'activo' : ''}">Todas <i>${A.platos.length}</i></button>
+        ${A.categorias.map((c) => `<button type="button" data-cat="${esc(c.nombre)}" class="${A.filtroCat === c.nombre ? 'activo' : ''}">${esc(c.nombre)} <i>${A.platos.filter((x) => x.categoria_id === c.id).length}</i></button>`).join('')}
+      </div><table id="tabla-platos">
       <thead><tr><th class="c-foto">Foto</th><th>Producto</th><th class="c-cat">Categoría</th><th class="c-precio">Precio</th><th>¿Hay?</th><th></th></tr></thead>
       <tbody>${A.platos.map((p) => `<tr class="fila-plato ${p.disponible ? '' : 'agotado'}">
         <td class="c-foto"><div class="miniatura">${dibujoPlato(p, A.categorias)}</div></td>
-        <td class="c-nombre"><b>${esc(p.nombre)}</b><div class="pequeno texto-gris">${esc(nombreCat(p.categoria_id))} · ${soles(p.precio)}${p.precio_grande ? ` / grande ${soles(p.precio_grande)}` : ''}</div></td>
-        <td class="c-cat">${esc(nombreCat(p.categoria_id))}</td><td class="c-precio"><b>${soles(p.precio)}</b>${p.precio_grande ? `<div class="pequeno texto-gris">Grande ${soles(p.precio_grande)}</div>` : ''}</td>
-        <td class="c-disp"><label class="interruptor"><input type="checkbox" role="switch" data-disp="${p.id}" ${p.disponible ? 'checked' : ''}>
+        <td class="c-nombre" data-order="${esc(p.nombre)}"><b>${esc(p.nombre)}</b><div class="pequeno texto-gris">${esc(nombreCat(p.categoria_id))} · ${soles(p.precio)}${p.precio_grande ? ` / grande ${soles(p.precio_grande)}` : ''}</div></td>
+        <td class="c-cat">${esc(nombreCat(p.categoria_id))}</td><td class="c-precio" data-order="${Number(p.precio)}"><b>${soles(p.precio)}</b>${p.precio_grande ? `<div class="pequeno texto-gris">Grande ${soles(p.precio_grande)}</div>` : ''}</td>
+        <td class="c-disp" data-order="${p.disponible ? 1 : 0}"><label class="interruptor"><input type="checkbox" role="switch" data-disp="${p.id}" ${p.disponible ? 'checked' : ''}>
           <span class="riel" aria-hidden="true"></span><span class="int-txt">${p.disponible ? 'Hay' : 'Agotado'}</span></label></td>
         <td class="c-acc"><button class="btn btn-borde btn-chico" data-acc="editarPlato" data-id="${p.id}">Editar</button></td>
       </tr>`).join('')}</tbody></table></div><p class="pequeno texto-gris" style="margin-top:10px">Si algo se acabó, apágalo: deja de salir en la carta al instante. Para borrar un producto, entra a Editar.</p>` : '<p class="vacio">Aún no tienes platos.</p>'}`;
+}
+
+// Tabla de productos con DataTables: búsqueda, orden, paginador y filtro por categoría
+const DT_ES = {
+  search: '', searchPlaceholder: 'Buscar producto…', lengthMenu: '_MENU_ por página',
+  info: '_START_–_END_ de _TOTAL_ productos', infoEmpty: 'Sin productos', infoFiltered: '(de _MAX_)',
+  zeroRecords: 'Ningún producto coincide con la búsqueda.', emptyTable: 'Aún no tienes platos.',
+  paginate: { first: '«', last: '»', next: '›', previous: '‹' }, entries: { _: 'productos', 1: 'producto' },
+  aria: { orderable: 'Ordenar por esta columna', orderableReverse: 'Invertir orden' }
+};
+function tablaPlatos() {
+  const tabla = $('#tabla-platos');
+  if (!tabla || !window.DataTable) return;
+  const dt = new DataTable(tabla, {
+    language: DT_ES, pageLength: 8, lengthMenu: [8, 15, 30, 50], stateSave: true, stateDuration: -1,
+    order: [], autoWidth: false,
+    columnDefs: [{ targets: [0, 5], orderable: false, searchable: false }, { targets: 4, searchable: false }],
+    layout: { topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging' }
+  });
+  const porCat = () => dt.column(2).search((d) => !A.filtroCat || String(d).trim() === A.filtroCat);
+  porCat().draw();
+  $('#dt-cats').onclick = (e) => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    A.filtroCat = b.dataset.cat;
+    $('#dt-cats').querySelectorAll('button').forEach((x) => x.classList.toggle('activo', x === b));
+    porCat().page(0).draw();
+  };
 }
 
 // Interruptor "Disponible / Agotado"
@@ -593,7 +628,8 @@ function toastDeshacer(msg, deshacer) {
 function local() {
   const L = A.local;
   return `<div class="cab"><h1>Mi local</h1></div>
-    <form id="f-local" class="pila" style="max-width:620px">
+    <form id="f-local" class="form-local">
+      <div class="pila fl-datos">
       <label class="campo">Nombre del local<input name="nombre" required maxlength="80" value="${esc(L.nombre)}"></label>
       <label class="campo">Dirección de la carta
         <input name="slug" required pattern="[a-z0-9\\-]+" maxlength="40" value="${esc(L.slug)}">
@@ -601,16 +637,17 @@ function local() {
       <label class="campo">Link para reseñas de Google
         <input name="link_resena_google" type="url" placeholder="https://g.page/r/…/review" value="${esc(L.link_resena_google || '')}">
         <span class="ayuda">En tu Perfil de Empresa de Google: "Pedir reseñas" → copiar enlace.</span></label>
-      <div style="display:flex;flex-wrap:wrap;gap:16px">
-        <div class="tarjeta pila" style="flex:1 1 240px;align-items:flex-start">
+      </div>
+      <div class="fl-imagenes">
+        <div class="tarjeta pila">
           <b>Logo</b><div class="miniatura" style="width:90px;height:90px">${miniFoto(L.logo_url)}</div>
           ${subirArchivo('logo', L.logo_url ? 'Cambiar logo' : 'Subir logo')}</div>
-        <div class="tarjeta pila" style="flex:1 1 240px;align-items:flex-start">
+        <div class="tarjeta pila">
           <b>QR de Yape / Plin</b><div class="miniatura" style="width:90px;height:90px">${L.qr_yape_url ? `<img src="${esc(L.qr_yape_url)}" alt="" style="width:100%;height:100%;object-fit:contain">` : ICONOS.foto}</div>
           ${subirArchivo('qr', L.qr_yape_url ? 'Cambiar QR' : 'Subir QR')}
           <span class="pequeno texto-gris">Desde tu app Yape: "Mi QR" → guardar imagen.</span></div>
       </div>
-      <button class="btn btn-primario btn-grande">Guardar cambios</button>
+      <button class="btn btn-primario btn-grande fl-guardar">Guardar cambios</button>
     </form>`;
 }
 
