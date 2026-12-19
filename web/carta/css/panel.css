@@ -237,3 +237,170 @@ html:has(body.dueno) { scrollbar-color: #CFC7BF transparent; }
 /* Caja: métodos sin cortarse */
 [id^="cobro-"] .acciones { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 [id^="cobro-"] .acciones .btn { white-space: nowrap; font-size: 13.5px; }
+
+/* =========================================================
+   "LA LIBRETA DEL ÁLBUM" (19-dic): el panel deja de parecer plantilla
+   y entra al mismo mundo que la carta y la cocina, a volumen bajo:
+   mismas letras (Barlow Condensed itálica + Rubik), mismos colores de página,
+   mesas como figuritas, el amarillo de la carta para la plata (cobrar, totales).
+   Sigue siendo una herramienta: fondo tranquilo, nada se mueve sin motivo.
+   ========================================================= */
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-display: swap; src: url(../fuentes/barlow-condensed-800i.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 900; font-display: swap; src: url(../fuentes/barlow-condensed-900i.woff2) format('woff2'); }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fuentes/rubik.woff2) format('woff2'); }
+
+body.dueno {
+  --sans: 'Rubik', system-ui, -apple-system, sans-serif;
+  --mono: 'Rubik', system-ui, sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --tomate: #D42A22; --albahaca: #13804A; --zapallo: #B4500E; --chicha: #6A2A8E; --cobalto: #1F5FBF;
+  --amarillo: #FFD23F; --amarillo-osc: #F2BA12; --tinta-amarilla: #3A0B06;
+  --fondo: #F3EEEA;      /* el reverso del álbum: papel tibio, no gris de oficina */
+  --lateral: #FFFFFF;
+  --superficie-2: #F7F3F0;
+  --superficie-3: #ECE4DF;
+  --linea: #ECE4DF;
+  --linea-fuerte: #D9CCC5;
+  --texto: #22160F; --texto-2: #5E4D45; --texto-3: #76665E;
+  --rojo: #C8271F; --rojo-osc: #A61A14; --rojo-suave: #FDE6E3; --rojo-texto: #A61A14;
+  --verde: #13804A; --verde-suave: #DDF3E6;
+  --sombra-figu: 0 1px 1px rgba(60, 20, 0, .08), 0 10px 18px -10px rgba(60, 20, 0, .4);
+  font-family: var(--sans);
+}
+body.dueno ::selection { background: var(--amarillo); color: var(--tinta-amarilla); }
+body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+.dueno .pag-tomate { --pag: var(--tomate); } .dueno .pag-albahaca { --pag: var(--albahaca); } .dueno .pag-chicha { --pag: var(--chicha); }
+.dueno .pag-cobalto { --pag: var(--cobalto); } .dueno .pag-mostaza { --pag: var(--zapallo); }
+
+/* Franja demo: la misma de la cocina (sin letra de máquina) */
+.dueno .banda-demo { font-family: var(--sans); letter-spacing: 0; text-transform: none; font-size: 13.5px; font-weight: 500; background: var(--amarillo); color: var(--tinta-amarilla); padding: 9px 16px; }
+.dueno .banda-demo a { color: var(--tinta-amarilla); display: inline-block; padding: 4px 2px; }
+@media (max-width: 520px) { .dueno .banda-demo { font-size: 13px; padding: 7px 12px; } }
+
+/* Títulos con la voz de la carta */
+.dueno .admin-main > .cab h1 { font: 900 italic 46px/.9 var(--display); text-transform: uppercase; letter-spacing: 0; }
+.dueno .admin-main h2.sub, .dueno .hoja-cab h2, .dueno .ahora h2 { font: 800 italic 25px/1 var(--display); text-transform: uppercase; letter-spacing: .005em; }
+.dueno .ahora h2 span { font: 800 italic 18px/1 var(--display); color: var(--tinta-amarilla); background: var(--amarillo); }
+.dueno .kicker, .dueno .lat-grupo { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+
+/* Menú lateral: blanco como la barra de la carta; los grupos son etiquetas de página */
+@media (min-width: 960px) {
+  .lateral { box-shadow: 10px 0 24px -22px rgba(60, 20, 0, .5); border-right: 0; }
+  .lat-marca b { font: 900 italic 22px/1 var(--display); text-transform: uppercase; letter-spacing: 0; }
+  .lat-nav button { min-height: 44px; }
+  .lat-nav button.activo { background: var(--rojo); color: #fff; box-shadow: 0 8px 16px -10px rgba(150, 20, 10, .7); }
+  .lat-nav button.activo svg { color: #fff; }
+  .lat-link { min-height: 44px; }
+}
+.lat-grupo { display: inline-flex; align-self: flex-start; margin: 14px 10px 6px; padding: 4px 9px 3px; border-radius: 7px; font: 800 italic 15px/1 var(--display) !important; text-transform: uppercase !important; letter-spacing: .02em !important; color: #fff !important; background: var(--tomate); transform: rotate(-2deg); }
+.lat-grupo.cfg { background: var(--albahaca); } .lat-grupo.atajos { background: var(--cobalto); }
+.dueno .marca-logo { background: var(--amarillo); color: var(--tinta-amarilla); box-shadow: 0 4px 10px -4px rgba(120, 70, 0, .6); }
+.barra-sup { background: rgba(255, 255, 255, .94); }
+.barra-sup .ops-nombre { font: 900 italic 22px/1 var(--display); text-transform: uppercase; letter-spacing: 0; }
+.tabbar button { font-size: 12px; }
+
+/* Botones: altura de dedo y el amarillo para la plata */
+.dueno .btn { font-family: var(--sans); border-radius: 12px; }
+.dueno .btn-chico { min-height: 44px; }
+.dueno .btn-cobrar { background: linear-gradient(180deg, #FFDC5E, var(--amarillo)); color: var(--tinta-amarilla); box-shadow: inset 0 -2px 0 rgba(120, 70, 0, .18), 0 6px 12px -8px rgba(120, 70, 0, .7); }
+.dueno .btn-cobrar:hover { background: var(--amarillo-osc); }
+.dueno .btn:disabled { opacity: 1; background: var(--superficie-2); color: var(--texto-3); box-shadow: inset 0 0 0 1px var(--linea); cursor: not-allowed; }
+
+/* Cifras del día: números grandes como los precios de la carta */
+.dueno .cifras { border: 0; border-radius: 18px; }
+.dueno .cifra b { font: 900 italic 38px/1 var(--display); letter-spacing: 0; margin-top: 4px; }
+.dueno .cifra b small { font-family: var(--sans); font-style: normal; font-size: 14px; }
+.dueno .cifra:first-child b { color: var(--tomate); }
+@media (max-width: 520px) { .dueno .cifra b { font-size: 28px; } }
+.dueno .mesa-total { font: 900 italic 34px/1 var(--display); letter-spacing: 0; }
+.metodos-hoy li b { font: 800 italic 22px/1 var(--display); }
+.metodos-hoy li.total b { font: 900 italic 30px/1 var(--display); color: var(--tomate); }
+
+/* "Atiende ahora": la mesa es una chapita con su número */
+.dueno .ahora { border: 2px solid var(--amarillo-osc); box-shadow: 0 14px 30px -20px rgba(138, 82, 0, .55); }
+.dueno .pendiente { background: #fff; border: 1px solid var(--linea); box-shadow: none; }
+.dueno .pend-mesa { font: 900 italic 28px/1 var(--display); border-radius: 10px; border: 3px solid #fff; box-shadow: var(--sombra-figu); transform: rotate(-3deg); }
+.dueno .pendiente:nth-child(even) .pend-mesa { transform: rotate(2deg); }
+.dueno .pendiente.mozo .pend-mesa { background: var(--amarillo); color: var(--tinta-amarilla); }
+.dueno .pendiente.cuenta .pend-mesa { background: var(--albahaca); color: #fff; }
+.dueno .pendiente.tarde .pend-mesa { background: var(--tomate); color: #fff; box-shadow: var(--sombra-figu); }
+
+/* Mesas: figuritas numeradas (blanco alrededor, color de estado adentro) */
+.platos-mesa { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.plato-mesa { border: 5px solid #fff !important; border-radius: 14px; box-shadow: var(--sombra-figu); transform: rotate(-1.2deg); }
+.plato-mesa:nth-child(3n+2) { transform: rotate(1deg); }
+.plato-mesa:nth-child(3n) { transform: rotate(-.4deg); }
+.plato-mesa b { font: 900 italic 40px/.9 var(--display); letter-spacing: 0; }
+.plato-mesa.libre { background: repeating-linear-gradient(-45deg, #F7F3F0 0 6px, #EFE8E3 6px 12px); border: 2px dashed var(--linea-fuerte) !important; box-shadow: none; transform: none; color: var(--texto-3); }
+.plato-mesa.ocupada { background: var(--texto); }
+.plato-mesa.mozo { background: var(--amarillo); color: var(--tinta-amarilla); }
+.plato-mesa.cuenta { background: var(--albahaca); }
+.plato-mesa.tarde { background: var(--tomate); }
+@media (hover: hover) { .plato-mesa:not(.libre):hover { transform: rotate(0) translateY(-3px); } }
+.ley.mozo::before { background: var(--amarillo); } .ley.cuenta::before { background: var(--albahaca); } .ley.tarde::before { background: var(--tomate); }
+
+/* Pedidos en curso: columnas como las páginas de la cocina, sin tarjeta dentro de tarjeta */
+.dueno .ops-col { background: transparent; border: 0; padding: 0; box-shadow: none; gap: 8px; }
+.dueno .ops-col-cab { padding: 9px 12px; border-radius: 12px; color: #fff; background: var(--zapallo); }
+.dueno .ops-col:nth-child(2) .ops-col-cab { background: var(--tomate); }
+.dueno .ops-col:nth-child(3) .ops-col-cab { background: var(--albahaca); }
+.dueno .ops-col-cab b { font: 800 italic 20px/1 var(--display); text-transform: uppercase; }
+.dueno .ops-col-cab .punto { display: none; }
+.dueno .ops-col-cab .cuenta { color: var(--tinta-amarilla); background: var(--amarillo); font: 800 italic 16px/1 var(--display); padding: 4px 8px; border-radius: 7px; }
+.dueno .ops-col .mini-ticket { background: #fff; border: 0; box-shadow: var(--sombra-chica); }
+.dueno .mini-ticket .linea b { font: 800 italic 20px/1 var(--display); text-transform: uppercase; }
+.dueno .mini-ticket p { text-wrap: pretty; }
+.dueno .vacio.chico { background: transparent; border: 2px dashed var(--linea-fuerte); }
+
+/* Celular: lo urgente y las mesas primero; los pedidos en curso después */
+@media (max-width: 1099px) {
+  .consola-izq, .consola-der { display: contents; }
+  .consola .ahora { order: 1; }
+  .consola-der > :first-child { order: 2; }
+  .consola-izq > section:not(.ahora) { order: 3; }
+  .consola-izq > section:not(.ahora) .sub { margin-top: 10px; }
+  .consola-der > :last-child { order: 4; }
+}
+
+/* Caja: si falta servir, se dice en la tarjeta y se ofrece el camino */
+.falta-cocina { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 12px; background: var(--rojo-suave); color: var(--rojo-texto); font-size: 14px; line-height: 1.35; }
+.falta-cocina > svg { flex-shrink: 0; width: 20px; height: 20px; }
+.falta-cocina > span { flex: 1 1 160px; }
+.falta-cocina b { display: block; }
+.falta-cocina .btn { color: var(--texto); }
+.dueno .mesa-card.cuenta .estado-mesa { background: var(--albahaca); }
+.dueno .mesa-card .mesa-n { font: 900 italic 26px/1 var(--display); text-transform: uppercase; }
+.dueno .texto-aviso { color: #8A5200; font-weight: 600; }
+
+/* Aviso con "Deshacer" */
+#toast .toast-deshacer { margin-left: 10px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--amarillo); color: var(--tinta-amarilla); font: 700 13.5px var(--sans); cursor: pointer; }
+.dueno #toast { white-space: normal; }
+
+/* Subir foto / logo / QR: botón en español con el nombre del archivo */
+.subir { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 2px dashed var(--linea-fuerte); background: #fff; color: var(--texto); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+.subir:hover { border-color: var(--texto-3); }
+.subir:focus-within { outline: 3px solid var(--texto); outline-offset: 2px; }
+.subir svg { width: 20px; height: 20px; color: var(--tomate); }
+.subir small { flex-basis: 100%; font-weight: 400; font-size: 13px; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tarjeta QR para imprimir: una figurita de mesa con la marca del local */
+.tarjeta-qr { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 16px 14px; border-radius: 20px; color: #fff; text-align: center;
+  background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .16) 1.1px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(160deg, var(--pag), color-mix(in srgb, var(--pag) 70%, #000));
+  box-shadow: 0 14px 28px -16px rgba(60, 20, 0, .6); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.tq-cab { display: flex; align-items: flex-end; justify-content: space-between; width: 100%; gap: 8px; }
+.tq-local { font: 800 italic 20px/1 var(--display); text-transform: uppercase; text-align: left; max-width: 60%; }
+.tq-mesa { display: flex; flex-direction: column; align-items: flex-end; font: 900 italic 54px/.8 var(--display); color: var(--tinta-amarilla); background: var(--amarillo); padding: 6px 10px 4px; border-radius: 10px; transform: rotate(-3deg); box-shadow: 0 6px 12px -6px rgba(30, 4, 0, .6); }
+.tq-mesa small { font: 600 normal 12px/1 var(--sans); margin-bottom: 4px; }
+.tq-figu { width: 100%; max-width: 210px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 10px 18px -10px rgba(30, 4, 0, .6); transform: rotate(1deg); }
+.tq-figu svg { display: block; width: 100%; height: auto; }
+.tq-txt { margin: 2px 0 0; font: 900 italic 30px/.95 var(--display); text-transform: uppercase; }
+.tq-txt small { display: block; margin-top: 4px; font: 500 normal 13px/1.3 var(--sans); text-transform: none; color: rgba(255, 255, 255, .92); }
+.tq-url { font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .92); word-break: break-all; }
+.tq-acc { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.tq-acc .btn-borde { background: #fff; }
+.tq-acc .tq-borrar { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media print {
+  #zona-impresion .tarjeta-qr { break-inside: avoid; box-shadow: none; }
+}
+[id^="cobro-"] .acciones { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
+.dueno .pendiente-config summary { padding: 12px 14px; min-height: 44px; }

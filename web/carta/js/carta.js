@@ -160,6 +160,8 @@ const ultimoPedido = () => { const a = pedidosActivos(); return a[a.length - 1] 
 const totalMio = () => pedidosActivos().filter((p) => p.estado !== 'pagado').reduce((a, x) => a + Number(x.total), 0);
 // Total de la mesa completa (todos los celulares). Si aún no cargó, usamos lo de este celular.
 const totalCuenta = () => S.cuentaMesa ? Number(S.cuentaMesa.total) : totalMio();
+// Ya llegó todo a la mesa: recién ahí tiene sentido decir "ya pagué"
+const todoServido = () => pedidosActivos().every((p) => ['entregado', 'pagado'].includes(p.estado)) && !S.cuentaMesa?.en_cocina;
 const otrosPidieron = () => S.cuentaMesa && Number(S.cuentaMesa.total) > totalMio() + 0.001;
 
 // Pide al servidor la cuenta abierta de la mesa (suma lo de todos)
@@ -283,7 +285,7 @@ function barraNav() {
       <span><b>${esc(L.nombre)}</b><small>Pizza al horno</small></span></a>
     <span class="nav-der">
       ${S.mesa ? `<span class="pastilla pastilla-mesa" aria-label="Estás en la mesa ${S.mesa.numero}">Mesa <b>${S.mesa.numero}</b></span>` : ''}
-      ${dock() ? '' : pastillaPedido()}
+      ${dock() || ['resena', 'cancelado'].includes(S.pantalla) ? '' : pastillaPedido()}
     </span>
   </div></header>`;
 }
@@ -293,7 +295,7 @@ function pastillaPedido() {
   const n = cuentaCarrito();
   const ult = ultimoPedido();
   if (!n && ult && ult.estado !== 'pagado') {
-    const E = ESTADOS[ult.estado];
+    const E = estadoDe(ult);
     return `<button class="pastilla pastilla-pedido estado-${E.color || 'ambar'}" data-acc="ir" data-p="pedido"><span class="punto"></span>${E.sello}</button>`;
   }
   if (!n) return '';
@@ -334,7 +336,7 @@ function figurita(d, k = 0) {
   return `<button type="button" class="figu ${lleva ? 'brilla' : ''} ${S.pegado === d.id ? 'pega' : ''}" data-acc="abrir" data-id="${d.id}" style="--i:${k};--giro:${giro}deg">
     <span class="figu-img ${bebida(d) ? 'es-bebida' : ''}">${dib(d)}</span>
     <span class="figu-num" aria-hidden="true">${numFigurita(d)}</span>
-    <span class="figu-mas ${lleva ? 'lleva' : ''}" aria-hidden="true">${lleva ? lleva : ICONOS.mas}</span>
+    <span class="figu-mas ${lleva ? 'lleva' : ''}" aria-hidden="true" ${d.precio_grande || !S.mesa ? '' : `data-acc="rapido" data-id="${d.id}"`}>${lleva ? lleva : ICONOS.mas}</span>
     <span class="figu-pie">
       <span class="figu-nombre">${esc(d.nombre)}</span>
       <span class="figu-precio">${d.precio_grande ? '<small>desde</small> ' : ''}${precioCorto(d.precio)}</span>
@@ -357,7 +359,7 @@ function vistaCarta() {
           <header class="pag-cab"><h2 id="t-${c.id}">${esc(c.nombre)}</h2>
             ${(() => { const tengo = platos.filter((d) => llevaDe(d)).length; return tengo
               ? `<span class="pag-cuenta tengo">${tengo}/${platos.length}<small>en tu pedido</small></span>`
-              : `<span class="pag-cuenta">${platos.length} ${platos.length === 1 ? 'opción' : 'opciones'}<small>Página ${n + 1}</small></span>`; })()}</header>
+              : `<span class="pag-cuenta">${platos.length} ${platos.length === 1 ? 'opción' : 'opciones'}<small>${platos.some((d) => d.precio_grande) ? 'Toca para ver tamaños' : 'Toca + para agregar'}</small></span>`; })()}</header>
           <div class="figus">${platos.map((d, k) => figurita(d, k)).join('')}</div>
         </div></section>`;
       }).join('')}
@@ -405,7 +407,7 @@ function barraPedido() {
       <strong>${soles(totalCarrito())}</strong></button></div>`;
   }
   if (ult) {
-    const E = ESTADOS[ult.estado];
+    const E = estadoDe(ult);
     return `<div class="barra-abajo ${S.mesa ? '' : 'sin-dock'}"><button class="flotante claro" data-acc="ir" data-p="pedido">
       <span><b>Pedido N° ${numPedido(ult.id)}</b><small>Toca para ver cómo va</small></span><span class="sello ${E.color}">${E.sello}</span></button></div>`;
   }
@@ -499,27 +501,35 @@ function vistaCarrito() {
   </main>`;
 }
 
+// Un pedido solo de bebidas no está "en el horno"
+const llevaPizza = (p) => !p.items || p.items.some((i) => { const d = platoPorId(i.plato_id); return !d || !bebida(d); });
+const estadoDe = (p) => {
+  const E = ESTADOS[p.estado];
+  if (p.estado === 'preparando' && !llevaPizza(p)) return { ...E, sello: 'Preparando', texto: 'Estamos preparando tus bebidas. Salen en unos minutos.' };
+  return E;
+};
+
 function vistaPedido() {
   const p = ultimoPedido();
   if (!p) return `<div class="vacio-total"><p>No tienes pedidos activos.</p><button class="btn btn-primario" data-acc="ir" data-p="carta">Ver la carta</button></div>`;
-  const E = ESTADOS[p.estado];
+  const E = estadoDe(p);
   const animar = S.selloVisto !== p.id + p.estado;
   S.selloVisto = p.id + p.estado;
-  const pasos = ['Recibido', 'En el horno', 'Listo', 'Servido'].map((t, i) => `<li class="${i < E.paso ? 'hecho' : i === E.paso ? 'aqui' : ''}"${i === E.paso ? ' aria-current="step"' : ''}><span>${t}</span></li>`).join('');
+  const pasos = ['Recibido', llevaPizza(p) ? 'Horno' : 'Preparando', 'Listo', 'Servido'].map((t, i) => `<li class="${i < E.paso ? 'hecho' : i === E.paso ? 'aqui' : ''}"${i === E.paso ? ' aria-current="step"' : ''}><span>${t}</span></li>`).join('');
   const activos = pedidosActivos();
   const items = activos.flatMap((x) => x.items);
   const total = activos.reduce((a, x) => a + Number(x.total), 0);
   const puedePagar = totalCuenta() > 0;
   return `<main class="contenedor medio pagina"><div class="estado-zona">
     <section class="panel estado-sello" aria-live="polite">
-      <p class="meta-pedido">Pedido N° ${numPedido(p.id)} · Mesa ${p.mesa ?? ''} · ${hora(p.created_at)}</p>
+      <p class="meta-pedido">Pedido N° ${numPedido(p.id)} · Mesa ${p.mesa ?? ''} · ${hora(p.created_at)}${['nuevo', 'preparando'].includes(p.estado) ? ` · hace ${Math.max(1, Math.floor((Date.now() - new Date(p.created_at)) / 60000))} min` : ''}</p>
       <span class="estado-grande ${E.color} ${animar ? 'nuevo-sello' : ''}">${E.sello}</span>
       <p class="estado-texto">${E.texto}</p>
       <ol class="pasos" aria-label="Avance del pedido">${pasos}</ol>
       ${p.estado === 'nuevo' ? `<div class="fila-botones">
         <button class="btn btn-borde" data-acc="editar" data-id="${p.id}">Cambiar pedido</button>
         <button class="btn btn-peligro" data-acc="pcancelar" data-id="${p.id}">Cancelar</button></div>` : ''}
-      ${puedePagar ? `<button class="btn ${p.estado === 'nuevo' ? 'btn-borde' : 'btn-primario'} btn-grande" data-acc="ir" data-p="pago">Pedir la cuenta</button>` : ''}
+      ${puedePagar && ['listo', 'entregado'].includes(p.estado) ? `<button class="btn btn-primario btn-grande" data-acc="ir" data-p="pago">Pedir la cuenta</button>` : ''}
       ${p.estado === 'pagado' ? `<button class="btn btn-primario btn-grande" data-acc="ir" data-p="resena">Calificar mi visita</button>` : ''}
     </section>
     <section class="panel">
@@ -543,15 +553,16 @@ function vistaPago() {
         <ul class="lineas">${S.cuentaMesa.items.map((o) => `<li class="renglon simple"><span class="cant">${o.cantidad}</span><span class="r-cuerpo"><span class="nombre">${esc(o.nombre)}</span></span><span class="precio">${soles(o.cantidad * o.precio_unitario)}</span></li>`).join('')}</ul></details>` : ''}
       ${S.cuentaMesa?.en_cocina ? `<p class="aviso" style="margin-top:10px;text-align:left">Todavía hay ${S.cuentaMesa.en_cocina === 1 ? '1 pedido' : S.cuentaMesa.en_cocina + ' pedidos'} en la cocina. Puedes pedir la cuenta igual; se cobra cuando esté todo listo.</p>` : ''}
     </div>
-    ${total ? '' : '<p class="aviso">Tu mesa todavía no tiene nada por pagar.</p>'}
-    <h2 class="sub-pagina">¿Cómo vas a pagar?</h2>
-    <div class="metodos grande">${Object.entries(METODOS).map(([k, t]) => `<button class="metodo ${S.metodo === k ? 'activo' : ''}" data-acc="metodo" data-m="${k}" aria-pressed="${S.metodo === k}">${ICONOS['pago_' + k]}${t}</button>`).join('')}</div>
-    ${S.metodo === 'yape' && L.qr_yape_url ? `<div class="panel centro qr-pago"><img src="${esc(L.qr_yape_url)}" alt="Código QR para pagar a ${esc(L.nombre)}"><p>Escanea y paga ${soles(total)}. Luego muestra la constancia al mozo.</p></div>` : ''}
-    ${S.metodo === 'yape' && !L.qr_yape_url ? `<p class="aviso">El mozo te acerca el QR de Yape o Plin a la mesa.</p>` : ''}
-    ${S.metodo === 'tarjeta' ? `<p class="aviso">El mozo te acerca el POS a la mesa.</p>` : ''}
-    ${S.avisos.cuenta ? `<p class="aviso ok">${ICONOS.checkChico} Ya pedimos tu cuenta (${hora(S.avisos.cuenta)}). El mozo viene en un momento.</p>` : ''}
-    <button class="btn btn-primario btn-grande" data-acc="llamar" data-t="cuenta" ${S.metodo && total ? '' : 'disabled'}>${S.avisos.cuenta ? 'Avisar otra vez' : 'Pedir la cuenta'}</button>
-    ${S.avisos.cuenta ? `<button class="btn btn-borde btn-grande" data-acc="pague">Ya pagué</button>` : ''}
+    ${total ? '' : `<p class="aviso">Tu mesa todavía no tiene nada por pagar.</p><button class="btn btn-primario btn-grande" data-acc="ir" data-p="carta">Ver la carta</button>`}
+    ${total ? `<h2 class="sub-pagina">${S.avisos.cuenta ? 'Pediste la cuenta' : '¿Cómo vas a pagar?'}</h2>
+    <p class="pago-ayuda">${S.avisos.cuenta ? `Avisamos al mozo a las ${hora(S.avisos.cuenta)}. Si cambias de idea, toca otro método.` : 'Toca uno y le avisamos al mozo que traiga la cuenta.'}</p>
+    <div class="metodos grande">${Object.entries(METODOS).map(([k, t]) => `<button class="metodo ${S.metodo === k && S.avisos.cuenta ? 'activo' : ''}" data-acc="llamar" data-t="cuenta" data-m="${k}" aria-pressed="${S.metodo === k && !!S.avisos.cuenta}">${ICONOS['pago_' + k]}<span>${t}</span>${S.metodo === k && S.avisos.cuenta ? `<small>${ICONOS.checkChico}Pedido</small>` : ''}</button>`).join('')}</div>
+    ${S.avisos.cuenta && S.metodo === 'yape' && L.qr_yape_url ? `<div class="panel centro qr-pago"><img src="${esc(L.qr_yape_url)}" alt="Código QR para pagar a ${esc(L.nombre)}"><p>Escanea y paga ${soles(total)}. Luego muestra la constancia al mozo.</p></div>` : ''}
+    ${S.avisos.cuenta && S.metodo === 'yape' && !L.qr_yape_url ? `<p class="aviso">El mozo te acerca el QR de Yape o Plin a la mesa.</p>` : ''}
+    ${S.avisos.cuenta && S.metodo === 'tarjeta' ? `<p class="aviso">El mozo te acerca el POS a la mesa.</p>` : ''}
+    ${S.avisos.cuenta && S.metodo === 'efectivo' ? `<p class="aviso">El mozo viene con tu cuenta y el vuelto.</p>` : ''}
+    ${S.avisos.cuenta ? `<button class="btn btn-borde btn-grande" data-acc="llamar" data-t="cuenta" data-m="${S.metodo || 'efectivo'}">Avisar otra vez</button>` : ''}
+    ${S.avisos.cuenta && todoServido() ? `<button class="btn btn-texto" data-acc="pague">Ya le pagué al mozo</button>` : ''}` : ''}
   </main>`;
 }
 
@@ -614,6 +625,16 @@ app.addEventListener('click', async (e) => {
       return;
     }
     case 'abrir': S.hojaNueva = true; S.sel = platoPorId(b.dataset.id); S.cant = 1; S.nota = ''; S.tamano = 'normal'; break;
+    case 'rapido': {
+      // Bebidas y productos sin tamaño: el + agrega uno al toque, sin abrir la ficha
+      const d = platoPorId(b.dataset.id);
+      const ya = S.carrito.find((c) => c.plato_id === d.id && c.tamano === 'normal' && !c.nota);
+      if (ya) ya.cantidad++; else S.carrito.push({ plato_id: d.id, tamano: 'normal', cantidad: 1, nota: '' });
+      guardar();
+      toast(`Agregaste ${d.nombre} · llevas ${llevaDe(d)}`, 1800);
+      S.pegado = d.id;
+      break;
+    }
     case 'cerrarFicha': S.sel = null; break;
     case 'tamano': S.tamano = b.dataset.t; break;
     case 'mas1': S.cant = Math.min(99, S.cant + 1); break;
@@ -623,7 +644,7 @@ app.addEventListener('click', async (e) => {
       const ya = S.carrito.find((c) => c.plato_id === S.sel.id && c.tamano === S.tamano && c.nota === nota);
       if (ya) ya.cantidad += S.cant; else S.carrito.push({ plato_id: S.sel.id, tamano: S.tamano, cantidad: S.cant, nota });
       guardar();
-      toast(`Agregado: ${S.cant} × ${S.sel.nombre}${S.tamano === 'grande' ? ' grande' : ''}`);
+      toast(`Agregaste ${S.cant} × ${S.sel.nombre}${S.tamano === 'grande' ? ' grande' : ''}`, 1800);
       S.pegado = S.sel.id;
       S.sel = null;
       if (S.editando) S.pantalla = 'carrito';
@@ -655,14 +676,14 @@ app.addEventListener('click', async (e) => {
     }
     case 'mozo': S.hojaNueva = true; S.menuMozo = true; render(); await refrescarCuentaMesa(); break;
     case 'cerrarMozo': S.menuMozo = false; break;
-    case 'metodo': S.metodo = b.dataset.m; break;
     case 'llamar': {
       const tipo = b.dataset.t;
+      if (b.dataset.m) S.metodo = b.dataset.m;
       b.disabled = true;
       const { error } = await db.rpc('llamar', { p_mesa_id: S.mesa.id, p_tipo: tipo, p_metodo: tipo === 'cuenta' ? S.metodo : null });
       if (error) { toast(mensajeError(error), 4000); b.disabled = false; return; }
       S.avisos[tipo] = new Date().toISOString(); guardar();
-      toast(tipo === 'mozo' ? 'Listo, el mozo ya viene' : `Pedimos tu cuenta · ${METODOS[S.metodo]}`);
+      if (tipo === 'mozo') toast('Listo, el mozo ya viene', 2000);
       break;
     }
     case 'pague': S.estrellas = 0; S.pantalla = 'resena'; break;
@@ -724,7 +745,7 @@ async function enviarPedido() {
     }
     toast(mensajeError(error), 4500); render(); return;
   }
-  toast(S.editando ? 'Cambios guardados' : '¡Pedido enviado a cocina!');
+  if (S.editando) toast('Cambios guardados', 2000);
   S.carrito = []; S.notaPedido = ''; S.editando = null;
   await refrescarPedidos();
   S.pantalla = 'pedido';

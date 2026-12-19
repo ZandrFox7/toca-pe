@@ -20,7 +20,7 @@
   --amarillo-osc: #F2BA12;
   --tinta: #22160F;
   --tinta-2: #5E4D45;
-  --tinta-3: #85756D;
+  --tinta-3: #76665E;
   --linea: #ECE4DF;
   --linea-fuerte: #D9CCC5;
   --papel: #FFFFFF;
@@ -67,6 +67,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button, a, [data-acc] { touch-action: manipulation; }
 button { cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 button:disabled { cursor: not-allowed; opacity: .5; }
+.btn-primario:disabled { opacity: 1; background: rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .9); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45); }
+.panel .btn-primario:disabled, .hoja .btn-primario:disabled { background: var(--claro, #F5F1EE); color: var(--tinta-3); box-shadow: inset 0 0 0 2px var(--linea-fuerte); }
 ::selection { background: var(--amarillo); color: var(--tinta); }
 :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; border-radius: 10px; }
 .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -129,7 +131,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .pastilla { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--gris); color: var(--tinta-2); font-size: 13px; font-weight: 600; white-space: nowrap; border: 0; }
 .pastilla-mesa { background: var(--tinta); color: #fff; min-height: 34px; font-size: 13.5px; font-weight: 500; }
 .pastilla-mesa b { font-weight: 700; }
-.aviso { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .16); color: #fff; font-size: 14.5px; line-height: 1.4; }
+.aviso { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: #FFF6DA; color: #4A2C00; box-shadow: 0 8px 16px -10px rgba(30, 4, 0, .55); font-size: 14.5px; line-height: 1.4; }
 .aviso svg { flex-shrink: 0; }
 .aviso.ok { background: var(--verde-suave); color: #0B5C34; }
 .panel .aviso, .hoja .aviso { background: var(--ambar-suave); color: #6B3F00; }
@@ -211,7 +213,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 }
 .pag-cuenta.tengo { background: linear-gradient(180deg, #fff, #F1ECF8); font-size: 26px; }
 .pag-cuenta.tengo small { color: var(--tinta-2); }
-.pag-cuenta small { font: 600 normal 11.5px/1 var(--sans); text-transform: none; color: #6B3F00; }
+.pag-cuenta small { font: 600 normal 12px/1 var(--sans); text-transform: none; color: #6B3F00; }
 
 .figus { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 158px), 1fr)); gap: 16px 14px; margin-top: 16px; }
 @media (min-width: 700px) { .figus { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 26px 22px; } }
@@ -245,18 +247,19 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   transition: transform .3s var(--rebote);
 }
 .figu-mas.lleva { background: var(--tinta); color: var(--amarillo); }
+.figu-mas[data-acc]::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.figu-mas[data-acc]:active { transform: scale(.86); }
 .figu-pie { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 10px 4px 0; }
 .figu-nombre { font: 800 italic 21px/1 var(--display); text-transform: uppercase; letter-spacing: .005em; min-width: 0; }
 .figu-precio { font-weight: 700; font-size: 15.5px; color: var(--pag); white-space: nowrap; line-height: 1.1; flex-shrink: 0; }
-.figu-precio small { font-size: 11px; font-weight: 500; color: var(--tinta-3); }
+.figu-precio small { font-size: 12px; font-weight: 500; color: var(--tinta-3); }
 /* Figurita angosta: el precio va debajo del nombre */
 @container (max-width: 210px) {
   .figu-pie { flex-direction: column; align-items: flex-start; gap: 5px; padding-top: 9px; }
   .figu-nombre { font-size: 20px; }
 }
-.figu-ing { display: none; }
-@media (min-width: 700px) { .figu-ing { display: -webkit-box; } }
-.figu-ing { -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 4px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--tinta-2); }
+.figu-ing { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 5px 4px 0; font-size: 12px; line-height: 1.35; color: var(--tinta-2); }
+@media (min-width: 700px) { .figu-ing { font-size: 12.5px; } }
 
 @media (hover: hover) {
   .figu:hover { transform: rotate(0deg) translateY(-5px) scale(1.02); box-shadow: var(--sombra-alta); }
@@ -366,14 +369,14 @@ body.entrada .figu { animation: cae .7s var(--facil) both; animation-delay: calc
 .dock-punto.gris { background: var(--tinta-3); }
 @keyframes salta { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } }
 
-/* Avisos (toast): arriba, debajo de las pestañas */
+/* Avisos (toast): arriba, sobre la barra del local; nunca tapa los botones del pulgar */
 #toast {
-  position: fixed; left: 50%; bottom: calc(160px + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%);
+  position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); z-index: 60; transform: translateX(-50%); pointer-events: none;
   width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px;
   background: var(--tinta); color: #fff; font-weight: 600; font-size: 14.5px; box-shadow: 0 16px 30px -12px rgba(0, 0, 0, .6);
 }
 #toast:not([hidden]) { animation: toast-entra .45s var(--rebote); }
-@keyframes toast-entra { from { opacity: 0; transform: translate(-50%, 10px) scale(.96); } }
+@keyframes toast-entra { from { opacity: 0; transform: translate(-50%, -14px) scale(.96); } }
 
 /* =========================================================
    HOJAS (ficha del plato, mozo, cancelar)
@@ -515,7 +518,7 @@ body.entrada .figu { animation: cae .7s var(--facil) both; animation-delay: calc
 .pasos li {
   counter-increment: paso; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
   min-height: 74px; padding: 9px 8px 8px; border-radius: 12px; border: 2px dashed var(--linea-fuerte);
-  font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--tinta-3);
+  font-size: 13.5px; font-weight: 700; line-height: 1.1; color: var(--tinta-3); overflow-wrap: anywhere;
 }
 .pasos li::before { content: counter(paso, decimal-leading-zero); font: 900 italic 20px/1 var(--display); }
 .pasos li.hecho { border: 0; background: var(--verde); color: #fff; transform: rotate(-1.5deg); box-shadow: 0 6px 12px -6px rgba(0, 60, 20, .6); }
@@ -545,6 +548,9 @@ body.entrada .figu { animation: cae .7s var(--facil) both; animation-delay: calc
 .metodo svg { color: var(--tomate); transition: transform .3s var(--rebote); }
 .metodo.activo { background: var(--amarillo); border-color: #3A0B06; color: #3A0B06; transform: rotate(-1.5deg); }
 .metodo.activo svg { color: #3A0B06; transform: scale(1.12); }
+.metodo small { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; }
+.metodo small svg { width: 13px; height: 13px; transform: none !important; }
+.pago-ayuda { margin: -6px 0 2px; color: rgba(255, 255, 255, .92); font-size: 15px; line-height: 1.4; }
 .metodo:active { transform: scale(.96); }
 .qr-pago { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .qr-pago img { width: 220px; height: 220px; object-fit: contain; border-radius: 14px; padding: 8px; background: #fff; box-shadow: inset 0 0 0 2px var(--linea); }
@@ -553,6 +559,7 @@ body.entrada .figu { animation: cae .7s var(--facil) both; animation-delay: calc
 .estrellas { display: flex; gap: 6px; justify-content: center; }
 .estrellas button { width: 54px; height: 54px; border: 0; padding: 0; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, .14); transition: transform .25s var(--rebote), background-color .2s; }
 .estrellas button[aria-pressed="true"] { background: #fff; transform: rotate(-4deg); }
+.estrellas button[aria-pressed="false"] svg { stroke: #fff; }
 .estrellas button:active { transform: scale(.9); }
 
 /* Pantallas internas: entran desde la derecha, como en una app */
