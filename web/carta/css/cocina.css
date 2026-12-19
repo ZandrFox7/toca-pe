@@ -162,3 +162,21 @@ body.cocina :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3p
 }
 /* Pantallas grandes (TV o monitor en el pase): el tablero usa todo el ancho */
 @media (min-width: 1700px) { .cocina .tablero { max-width: 1840px; } }
+
+/* ---------- Navbar y footer (19-dic) ---------- */
+.cocina .nav-cocina { display: flex; gap: 2px; padding: 0 6px; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); }
+.cocina .nav-cocina .btn { min-height: 44px; }
+.cocina .fondo-tablero { display: flex; flex-direction: column; }
+.cocina .fondo-tablero > .tablero { flex: 1 0 auto; width: 100%; }
+.cocina .pie-cocina { background: #fff; box-shadow: 0 -10px 20px -18px rgba(40, 6, 0, .45); margin-top: 8px; }
+.cocina .pie-cocina .contenedor { max-width: 1500px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-top: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.cocina .pie-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-weight: 700; font-size: 14px; color: var(--tinta); }
+.cocina .pie-leyenda li { display: inline-flex; align-items: center; gap: 7px; }
+.cocina .pl-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--superficie-2); box-shadow: inset 0 0 0 2px var(--linea); }
+.cocina .pl-punto.ambar { background: var(--amarillo); box-shadow: none; }
+.cocina .pl-punto.rojo { background: var(--tomate); box-shadow: none; }
+.cocina .pie-ayuda { flex: 1 1 320px; margin: 0; color: var(--texto-2); font-size: 14px; }
+.cocina .pie-firma { margin: 0; color: var(--texto-3); font-size: 13.5px; }
+.cocina .pie-firma b { font: 900 italic 16px/1 var(--display); text-transform: uppercase; color: var(--tinta); }
+.cocina .pie-firma a { color: inherit; font-weight: 600; }
+@media (max-width: 599px) { .cocina .nav-cocina { border: 0; padding: 0; } }

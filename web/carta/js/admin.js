@@ -151,11 +151,23 @@ function pintar() {
     </aside>
     <div class="cuerpo">
       <header class="barra-sup">
-        <span class="marca-logo" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
-        <b class="ops-nombre">${esc(L.nombre)}</b>
+        <span class="marca-logo solo-movil" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
+        <b class="ops-nombre solo-movil">${esc(L.nombre)}</b>
+        <div class="nav-donde solo-compu"><small>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[3] === 'config' ? 'Configurar' : 'Servicio')}</small><b>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[1] || '')}</b></div>
+        <a class="btn btn-borde btn-chico solo-compu nav-primero" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}Ver la carta</a>
         <a class="btn btn-borde btn-chico" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}Cocina</a>
       </header>
       <main class="admin-main ${pintar.ultima !== A.seccion ? 'entra' : ''}" id="main">${({ resumen, sala, cocina, caja, platos, categorias, mesas, local })[A.seccion]()}</main>
+      <footer class="pie-panel">
+        <div class="pie-marca"><b>${esc(L.nombre)}</b><span>Panel del dueño</span></div>
+        <nav class="pie-links" aria-label="Enlaces">
+          <a href="${urlCarta()}" target="_blank" rel="noopener">Ver la carta</a>
+          <a href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Pantalla de cocina</a>
+          <button type="button" data-sec="mesas">Mesas y QR</button>
+          <button type="button" data-sec="local">Mi local</button>
+        </nav>
+        <p class="pie-firma">Carta QR · <a href="https://toca.pe" target="_blank" rel="noopener">toca.pe</a></p>
+      </footer>
     </div>
     <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
     ${A.mas ? hojaMas() : ''}
