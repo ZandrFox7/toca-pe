@@ -404,3 +404,10 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
 }
 [id^="cobro-"] .acciones { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
 .dueno .pendiente-config summary { padding: 12px 14px; min-height: 44px; }
+
+/* Barra de arriba (celular) y menú lateral (compu) se pegan debajo de la franja demo, sin moverse */
+.barra-sup { top: var(--alto-banda, 0px); }
+@media (min-width: 960px) {
+  .dueno .lateral { top: var(--alto-banda, 0px); height: calc(100vh - var(--alto-banda, 0px)); }
+  .dueno:has(.banda-demo) .lateral { top: var(--alto-banda, 0px); height: calc(100vh - var(--alto-banda, 0px)); }
+}

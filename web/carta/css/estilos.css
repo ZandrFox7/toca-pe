@@ -982,3 +982,9 @@ body.con-dock.con-barra { padding-bottom: calc(150px + env(safe-area-inset-botto
 .renglon .controles .btn-texto { min-height: 40px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
 .renglon .controles { flex-wrap: nowrap; }
 #toast { width: max-content; white-space: nowrap; }
+
+/* Panel y cocina como una app: la franja demo y la barra de arriba quedan quietas
+   al desplazar, y la página no rebota (19-dic). */
+html, body { overscroll-behavior: none; }
+.banda-demo { position: sticky; top: 0; z-index: 40; }
+.cab-cocina { top: var(--alto-banda, 0px); }
