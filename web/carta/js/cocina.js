@@ -43,17 +43,30 @@ exigirLogin(app, 'Cocina', async (usuario) => {
   setInterval(actualizarTiempos, 1000);
 });
 
+const cartaUrl = () => URL_BONITAS
+  ? `${location.origin}/${C.local.slug}`
+  : new URL(`index.html?local=${C.local.slug}`, location.href).href;
+
 function dibujarBase() {
   app.innerHTML = `<header class="cab-cocina"><div class="contenedor">
       <div style="flex:1 1 240px"><h1>Cocina</h1><p class="sub">${esc(C.local.nombre)} · pedidos en vivo</p></div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
         <span class="chip" id="conexion" role="status"></span>
         <button class="btn btn-borde btn-chico" id="btn-sonido">${ICONOS.sonido}<span></span></button>
-        <a class="btn btn-texto btn-chico" href="${conDemo('admin.html')}">Panel</a>
+        <nav class="nav-cocina" aria-label="Ir a">
+          <a class="btn btn-texto btn-chico" href="${conDemo('admin.html')}">Panel</a>
+          <a class="btn btn-texto btn-chico" href="${cartaUrl()}" target="_blank" rel="noopener">Ver la carta</a>
+        </nav>
         <span class="reloj" id="reloj"></span>
       </div></div></header>
     <div class="fondo-tablero"><main class="tablero" id="tablero"></main>
-    <p class="contenedor pequeno texto-gris" style="max-width:1500px;padding-bottom:24px">El reloj se pone ámbar a los 10 minutos y rojo a los 15. El pedido más antiguo siempre va arriba. Toca un producto para tacharlo cuando esté hecho. Deja esta pantalla abierta en la tablet de cocina.</p></div>`;
+    <footer class="pie-cocina"><div class="contenedor">
+      <ul class="pie-leyenda" aria-label="Colores del reloj">
+        <li><i class="pl-punto"></i>A tiempo</li><li><i class="pl-punto ambar"></i>10 min</li><li><i class="pl-punto rojo"></i>15 min o más</li>
+      </ul>
+      <p class="pie-ayuda">El pedido más antiguo va arriba. Toca un producto para tacharlo cuando esté hecho. Deja esta pantalla abierta en la tablet de cocina.</p>
+      <p class="pie-firma"><b>${esc(C.local.nombre)}</b> · Carta QR · <a href="https://toca.pe" target="_blank" rel="noopener">toca.pe</a></p>
+    </div></footer></div>`;
   $('#btn-sonido').onclick = () => {
     if (sonidoBloqueado()) { try { _audio = _audio || new (window.AudioContext || window.webkitAudioContext)(); _audio.resume(); } catch (_) { /* nada */ } }
     else C.sonido = !C.sonido;

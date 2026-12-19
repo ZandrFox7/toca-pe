@@ -447,3 +447,33 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
   .dueno .tabla-cats .mover { flex-direction: column; gap: 4px; }
   .dueno .tabla-cats .solo-cel { display: inline; }
 }
+
+/* ---------- Navbar y footer (19-dic) ---------- */
+.dueno .cuerpo { display: flex; flex-direction: column; min-height: calc(100vh - var(--alto-banda, 0px)); min-width: 0; }
+.dueno .admin-main { width: 100%; flex: 1 0 auto; padding-bottom: 32px; }
+.solo-compu { display: none !important; }
+/* Footer: marca, atajos y firma. En celular deja espacio para la barra de abajo */
+.pie-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); color: var(--texto-3); font-size: 13.5px; }
+.pie-marca { display: flex; align-items: baseline; gap: 8px; margin-right: auto; }
+.pie-marca b { font: 900 italic 18px/1 var(--display); text-transform: uppercase; color: var(--texto); }
+.pie-links { display: flex; flex-wrap: wrap; gap: 0 4px; margin-left: -10px; }
+.pie-links a, .pie-links button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--texto-2); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pie-links a:hover, .pie-links button:hover { color: var(--texto); background: var(--superficie-3); }
+.pie-firma a { color: inherit; font-weight: 600; }
+@media (max-width: 640px) {
+  .pie-panel { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pie-links { margin-left: -10px; }
+}
+@media (min-width: 960px) {
+  .solo-compu { display: revert !important; }
+  .solo-movil { display: none !important; }
+  /* Navbar de compu: dónde estás, la fecha y atajos; quieta arriba */
+  .dueno .barra-sup { display: flex; position: sticky; top: var(--alto-banda, 0px); min-height: 64px; padding: 10px 36px; gap: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 10px 20px -18px rgba(40, 6, 0, .5); }
+  .dueno .barra-sup .btn.solo-compu { display: inline-flex !important; }
+  .nav-donde { display: flex !important; flex-direction: column; gap: 3px; min-width: 0; }
+  .nav-donde small { font-size: 12px; font-weight: 600; color: var(--texto-3); }
+  .nav-donde b { font: 900 italic 24px/1 var(--display); text-transform: uppercase; }
+  .nav-primero { margin-left: auto; }
+  .pie-panel { padding: 22px 36px 28px; }
+}
+@media (min-width: 1600px) { .pie-panel { max-width: 1360px; } }
