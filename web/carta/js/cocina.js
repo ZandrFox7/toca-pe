@@ -39,6 +39,7 @@ exigirLogin(app, 'Cocina', async (usuario) => {
   pedirTurno();
   await cargarPedidos();
   escucharCambios();
+  actualizarTiempos();
   setInterval(actualizarTiempos, 1000);
 });
 
@@ -212,12 +213,14 @@ app.addEventListener('click', async (e) => {
   b.disabled = true;
   const id = b.dataset.mover;
   const estado = b.dataset.a;
+  // Se guarda antes de esperar a la base: la recarga en vivo puede llegar primero
+  const p0 = C.pedidos.find((x) => x.id === id);
+  const antes = p0?.estado;
+  const desde = p0 && LISTO_DESDE[id];
   const { error } = await db.from('pedidos').update({ estado }).eq('id', id);
   if (error) { toast(mensajeError(error)); b.disabled = false; return; }
   // actualizamos al toque en pantalla (Realtime igual confirmará)
-  const p = C.pedidos.find((x) => x.id === id);
-  const antes = p?.estado;
-  const desde = p && LISTO_DESDE[p.id];
+  const p = C.pedidos.find((x) => x.id === id) || p0;
   if (p) { p.estado = estado; if (estado === 'listo') { delete LISTO_DESDE[p.id]; marcarListo(p); } }
   C.pedidos = C.pedidos.filter((x) => ['nuevo', 'preparando', 'listo'].includes(x.estado));
   guardarListos();

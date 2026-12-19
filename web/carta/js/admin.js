@@ -32,7 +32,7 @@ function pantallaSinLocal() {
     <p class="texto-gris">Tu cuenta (${esc(A.usuario.email)}) aún no tiene un local. Crea uno nuevo aquí.</p>
     <label class="campo">Nombre del local<input name="nombre" required maxlength="80" placeholder="Ej: Pizzería Demo"></label>
     <label class="campo">Dirección web (solo minúsculas, números y guiones)
-      <input name="slug" required pattern="[a-z0-9-]+" maxlength="40" placeholder="pizzeria-demo"></label>
+      <input name="slug" required pattern="[a-z0-9\\-]+" maxlength="40" placeholder="pizzeria-demo"></label>
     <button class="btn btn-primario btn-grande">Crear local</button>
     <button class="btn btn-texto" type="button" onclick="salir()">Salir</button>
   </form></div>`;
@@ -86,9 +86,14 @@ async function cargarPedidosHoy() {
 }
 
 // En vivo: si llega un pedido o una llamada, se actualiza solo y suena
-let _vivo;
+let _vivo, _sonarPendiente = false;
 function escucharCambios() {
-  const alCambiar = (sonar) => () => { clearTimeout(_vivo); _vivo = setTimeout(() => refrescarVivo(sonar), 300); };
+  // Si llegan varios cambios juntos, se recarga una vez; si alguno era una llamada, igual suena
+  const alCambiar = (sonar) => () => {
+    _sonarPendiente = _sonarPendiente || sonar;
+    clearTimeout(_vivo);
+    _vivo = setTimeout(() => { const s = _sonarPendiente; _sonarPendiente = false; refrescarVivo(s); }, 300);
+  };
   db.channel('panel-' + A.local.id)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos', filter: `local_id=eq.${A.local.id}` }, alCambiar(false))
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'llamadas', filter: `local_id=eq.${A.local.id}` }, alCambiar(true))
@@ -96,10 +101,12 @@ function escucharCambios() {
     .subscribe();
 }
 async function refrescarVivo(sonar) {
-  const antes = A.llamadas.length;
+  const conocidas = new Set(A.llamadas.map((l) => l.id));
   await cargarPedidosHoy();
-  if (sonar && A.llamadas.length >= antes && A.sonido) pitido();
-  if (sonar) avisoLlamada(A.llamadas[A.llamadas.length - 1]);
+  // Solo avisa de llamadas que no estaban antes (no repite una vieja)
+  const nuevas = sonar ? A.llamadas.filter((l) => !conocidas.has(l.id)) : [];
+  if (nuevas.length && A.sonido) pitido();
+  nuevas.forEach(avisoLlamada);
   if (['resumen', 'sala', 'cocina', 'caja'].includes(A.seccion) && !modalRaiz.innerHTML) pintar();
   else pintarPestanas();
 }
@@ -293,7 +300,7 @@ function sala() {
       ${mozo && !cuenta ? `<p class="pequeno">Desde las ${hora(mozo.created_at)}</p>` : ''}
       <div class="acciones">
         ${lla.length ? `<button class="btn btn-chico btn-borde" data-acc="atender" data-id="${m.id}">Ya fui</button>` : ''}
-        ${ped.length ? `<button class="btn btn-chico btn-primario" data-acc="irCaja" data-id="${m.id}">Cobrar</button>` : ''}
+        ${ped.length ? `<button class="btn btn-chico btn-cobrar" data-acc="irCaja" data-id="${m.id}">Cobrar</button>` : ''}
       </div></div>`;
   }).join('');
   return `<div class="cab"><h1>Sala</h1><span class="pequeno texto-gris">Se actualiza solo. Suena cuando una mesa te llama.</span></div>
@@ -404,7 +411,7 @@ function formPlato(p = {}) {
         ${A.categorias.map((c) => `<option value="${c.id}" ${c.id === p.categoria_id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>
     </div>
     <label class="campo">Precio tamaño grande (S/) <span class="ayuda">Solo para pizzas. Déjalo vacío si no tiene tamaño grande.</span>
-      <input name="precio_grande" type="number" min="0" step="0.10" value="${p.precio_grande ?? ''}"></label>
+      <input name="precio_grande" type="number" min="0.10" step="0.10" value="${p.precio_grande ?? ''}"></label>
     <label class="campo">Ingredientes <span class="ayuda">Separados por comas. Ej: tomate, mozzarella, albahaca</span>
       <input name="ingredientes" maxlength="300" value="${esc(p.ingredientes || '')}"></label>
     <label class="campo">Alérgenos <span class="ayuda">Separados por comas. Ej: gluten, lácteos</span>
@@ -487,19 +494,23 @@ app.addEventListener('submit', async (e) => {
   if (e.target.id === 'f-cat') {
     e.preventDefault();
     const nombre = e.target.nombre.value.trim();
+    if (!nombre) return toast('Escribe el nombre de la categoría');
+    if (A.categorias.some((c) => c.nombre.trim().toLowerCase() === nombre.toLowerCase())) return toast(`Ya tienes una categoría "${nombre}"`);
+    const bt = e.target.querySelector('button'); if (bt.disabled) return; bt.disabled = true;
     const orden = A.categorias.length ? Math.max(...A.categorias.map((c) => c.orden)) + 1 : 0;
     const { error } = await db.from('categorias').insert({ nombre, orden, local_id: A.local.id });
-    if (error) return toast(mensajeError(error));
+    if (error) { bt.disabled = false; return toast(mensajeError(error)); }
     await cargarTodo(); pintar(); toast('Categoría creada');
   }
   if (e.target.id === 'f-mesa') {
     e.preventDefault();
     const hasta = Number(e.target.cantidad.value);
+    const bt = e.target.querySelector('button'); if (bt.disabled) return; bt.disabled = true;
     const desde = (A.mesas.length ? Math.max(...A.mesas.map((m) => m.numero)) : 0) + 1;
     const filas = Array.from({ length: hasta }, (_, i) => ({ local_id: A.local.id, numero: desde + i }));
     const { error } = await db.from('mesas').insert(filas);
-    if (error) return toast(mensajeError(error));
-    await cargarTodo(); pintar(); toast(`${hasta} mesa(s) creadas`);
+    if (error) { bt.disabled = false; return toast(mensajeError(error)); }
+    await cargarTodo(); pintar(); toast(hasta === 1 ? `Mesa ${desde} creada` : `Mesas ${desde} a ${desde + hasta - 1} creadas`);
   }
 });
 
@@ -508,8 +519,8 @@ app.addEventListener('focusout', async (e) => {
   if (t.dataset.orden || t.dataset.nombrecat) {
     const id = t.dataset.orden || t.dataset.nombrecat;
     const cambio = t.dataset.orden ? { orden: Number(t.value) || 0 } : { nombre: t.value.trim() };
-    if (cambio.nombre === '') return;
     const c = A.categorias.find((x) => x.id === id);
+    if (cambio.nombre === '') { t.value = c.nombre; return toast('El nombre no puede quedar vacío'); }
     if (c[Object.keys(cambio)[0]] === Object.values(cambio)[0]) return;
     const { error } = await db.from('categorias').update(cambio).eq('id', id);
     if (error) return toast(mensajeError(error));
@@ -574,7 +585,7 @@ function local() {
     <form id="f-local" class="pila" style="max-width:620px">
       <label class="campo">Nombre del local<input name="nombre" required maxlength="80" value="${esc(L.nombre)}"></label>
       <label class="campo">Dirección de la carta
-        <input name="slug" required pattern="[a-z0-9-]+" maxlength="40" value="${esc(L.slug)}">
+        <input name="slug" required pattern="[a-z0-9\\-]+" maxlength="40" value="${esc(L.slug)}">
         <span class="ayuda">Tu carta: ${esc(urlCarta())}. Si la cambias, tendrás que volver a imprimir los QR.</span></label>
       <label class="campo">Link para reseñas de Google
         <input name="link_resena_google" type="url" placeholder="https://g.page/r/…/review" value="${esc(L.link_resena_google || '')}">
@@ -608,6 +619,8 @@ app.addEventListener('submit', async (e) => {
 });
 
 // ---------- Acciones de botones ----------
+// La base no deja borrar en la cuenta demo: no devuelve error, solo no borra nada
+const NO_BORRA = 'No se pudo borrar. En la demo no se borran productos, categorías ni mesas: apágalo como agotado o cámbiale el nombre.';
 const acciones = {
   atender: async (mesaId) => {
     const ids = A.llamadas.filter((l) => l.mesa_id === mesaId).map((l) => l.id);
@@ -629,12 +642,14 @@ const acciones = {
       if (error) return toast(mensajeError(error));
       const ids = A.llamadas.filter((l) => l.mesa_id === mesaId).map((l) => l.id);
       if (ids.length) await db.from('llamadas').update({ atendida: true }).in('id', ids);
+      A.llamadas = A.llamadas.filter((l) => !ids.includes(l.id)); // que el refresco en vivo no las crea "nuevas"
       await cargarPedidosHoy(); pintar();
       // Por si fue la mesa o el método equivocado: se puede deshacer unos segundos
       toastDeshacer(`Mesa ${numMesa(mesaId)} cobrada · ${METODOS[metodo]}`, async () => {
         for (const est of [...new Set(antes.map((x) => x[1]))]) {
           await db.from('pedidos').update({ estado: est, metodo_pago: null }).in('id', antes.filter((x) => x[1] === est).map((x) => x[0]));
         }
+        if (ids.length) await db.from('llamadas').update({ atendida: false }).in('id', ids);
         await cargarPedidosHoy(); pintar(); toast('Cobro deshecho');
       });
     });
@@ -645,8 +660,9 @@ const acciones = {
   borrarPlato: (id) => {
     const p = A.platos.find((x) => x.id === id);
     confirmar(`¿Borrar "${p.nombre}"?`, 'Si solo se acabó por hoy, mejor márcalo como agotado.', 'Sí, borrar', async () => {
-      const { error } = await db.from('platos').delete().eq('id', id);
+      const { data, error } = await db.from('platos').delete().eq('id', id).select('id');
       if (error) return toast(mensajeError(error));
+      if (!data?.length) return toast(NO_BORRA, 5000);
       await cargarTodo(); pintar(); toast('Plato borrado');
     });
   },
@@ -668,17 +684,20 @@ const acciones = {
     const c = A.categorias.find((x) => x.id === id);
     const n = A.platos.filter((p) => p.categoria_id === id).length;
     if (n) return toast(`"${c.nombre}" tiene ${n} producto(s). Muévelos a otra categoría o bórralos primero.`, 4500);
-    confirmar(`¿Borrar la categoría "${c.nombre}"?`, n ? `Ojo: también se borrarán sus ${n} platos.` : 'No tiene platos.', 'Sí, borrar', async () => {
-      const { error } = await db.from('categorias').delete().eq('id', id);
+    confirmar(`¿Borrar la categoría "${c.nombre}"?`, 'No tiene productos. Deja de salir en la carta.', 'Sí, borrar', async () => {
+      const { data, error } = await db.from('categorias').delete().eq('id', id).select('id');
       if (error) return toast(mensajeError(error));
+      if (!data?.length) return toast(NO_BORRA, 5000);
       await cargarTodo(); pintar(); toast('Categoría borrada');
     });
   },
   borrarMesa: (id) => {
     const m = A.mesas.find((x) => x.id === id);
+    if (activos().some((p) => p.mesa_id === id)) return toast(`La mesa ${m.numero} tiene pedidos sin cobrar. Cóbralos o anúlalos antes de borrarla.`, 5000);
     confirmar(`¿Borrar la mesa ${m.numero}?`, 'Su QR dejará de servir para pedir.', 'Sí, borrar', async () => {
-      const { error } = await db.from('mesas').delete().eq('id', id);
+      const { data, error } = await db.from('mesas').delete().eq('id', id).select('id');
       if (error) return toast(mensajeError(error));
+      if (!data?.length) return toast(NO_BORRA, 5000);
       await cargarTodo(); pintar(); toast('Mesa borrada');
     });
   }

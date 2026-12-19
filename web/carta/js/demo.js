@@ -81,7 +81,7 @@ function crearDemo() {
       }
       const m = t.filter((r) => filtros.every((f) => f(r)));
       if (op === 'update') { m.forEach((r) => Object.assign(r, datos)); avisar(); return { data: uno ? m[0] : m, error: null }; }
-      if (op === 'delete') { DB[nombre] = t.filter((r) => !m.includes(r)); avisar(); return { data: null, error: null }; }
+      if (op === 'delete') { DB[nombre] = t.filter((r) => !m.includes(r)); avisar(); return { data: m, error: null }; }
       const out = m.map((r) => {
         const o = { ...r };
         if (nombre === 'pedidos') {

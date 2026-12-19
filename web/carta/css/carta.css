@@ -617,3 +617,14 @@ body.con-globo .dock { padding-bottom: calc(64px + env(safe-area-inset-bottom));
 body.con-globo .barra-abajo { bottom: calc(134px + env(safe-area-inset-bottom)); }
 body.con-globo #base:not(:has(> .album)) { padding-bottom: calc(214px + env(safe-area-inset-bottom)) !important; }
 body.con-globo .album > .pagina-album:last-child { padding-bottom: calc(230px + env(safe-area-inset-bottom)); }
+
+/* La barra de abajo es fija y aparte: la carta se desplaza solo arriba de ella.
+   Nada pasa por detrás de Carta / Pedido / Mozo / Cuenta (19-dic). */
+body.con-dock #base {
+  position: fixed; top: 0; left: 0; right: 0; bottom: var(--alto-dock, calc(70px + env(safe-area-inset-bottom)));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+body.con-dock .dock { box-shadow: 0 -1px 0 var(--linea), 0 -8px 18px -12px rgba(30, 4, 0, .35); }
+body.con-dock .barra-abajo { bottom: calc(var(--alto-dock, 70px) + 0px); }
+body.con-dock .album > .pagina-album:last-child { padding-bottom: 32px; }
+body.con-dock #base:has(.barra-abajo) .album > .pagina-album:last-child { padding-bottom: 104px; }
