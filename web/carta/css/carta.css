@@ -624,6 +624,12 @@ body.con-dock #base {
   position: fixed; top: 0; left: 0; right: 0; bottom: var(--alto-dock, calc(70px + env(safe-area-inset-bottom)));
   overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
+/* Y la de arriba (nombre + categorías) también: fija afuera del desplazamiento, no se mueve
+   al cambiar de categoría ni al estirar la pantalla con el dedo (19-dic). */
+body.con-dock #base { top: var(--alto-cab, 0px); }
+body.con-dock #base > .nav { position: fixed; top: 0; left: 0; right: 0; }
+body.con-dock #base > .tabs { position: fixed; top: var(--alto-nav, calc(58px + env(safe-area-inset-top))); left: 0; right: 0; }
+@media (min-width: 980px) { body.con-dock .pag-cab { top: 24px; } }
 body.con-dock .dock { box-shadow: 0 -1px 0 var(--linea), 0 -8px 18px -12px rgba(30, 4, 0, .35); }
 body.con-dock .barra-abajo { bottom: calc(var(--alto-dock, 70px) + 0px); }
 body.con-dock .album > .pagina-album:last-child { padding-bottom: 32px; }
