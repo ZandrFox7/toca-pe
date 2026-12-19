@@ -611,3 +611,9 @@ body.entrada .figu { animation: cae .7s var(--facil) both; animation-delay: calc
 #base:has(> .album) { padding-bottom: 0 !important; }
 .album > .pagina-album:last-child { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
 @media (min-width: 980px) { .album > .pagina-album:last-child { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }
+
+/* Barra fija: si el hosting pone un globo abajo, la barra se sube y deja ese espacio libre */
+body.con-globo .dock { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+body.con-globo .barra-abajo { bottom: calc(134px + env(safe-area-inset-bottom)); }
+body.con-globo #base:not(:has(> .album)) { padding-bottom: calc(214px + env(safe-area-inset-bottom)) !important; }
+body.con-globo .album > .pagina-album:last-child { padding-bottom: calc(230px + env(safe-area-inset-bottom)); }

@@ -759,4 +759,22 @@ async function enviarPedido() {
   window.scrollTo(0, 0);
 }
 
+
+// Si el hosting mete un globo flotante abajo (ej. "Powered by Netlify"), la barra de abajo
+// se sube para que nada tape Carta / Pedido / Mozo / Cuenta.
+(function vigilarGlobos() {
+  const nuestros = new Set(['app', 'toast']);
+  const revisar = () => {
+    const ajeno = [...document.body.children].some((el) => {
+      if (nuestros.has(el.id) || ['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT'].includes(el.tagName)) return false;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return (cs.position === 'fixed' || el.shadowRoot || el.tagName.includes('-')) && cs.display !== 'none' && r.bottom > innerHeight - 120 && r.width > 0;
+    });
+    document.body.classList.toggle('con-globo', ajeno);
+  };
+  new MutationObserver(revisar).observe(document.body, { childList: true });
+  addEventListener('load', () => setTimeout(revisar, 800));
+  setTimeout(revisar, 3000);
+})();
 iniciar();
