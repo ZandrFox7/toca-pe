@@ -5,6 +5,16 @@
 const app = $('#app');
 // Productos ya hechos dentro de una comanda (se tachan con un toque). Se guardan en esta tablet.
 const TACHADOS = new Set(JSON.parse(localStorage.getItem('cocina:tachados') || '[]'));
+// Desde cuándo cada pedido está "Para servir" (lo que importa en el pase es cuánto lleva esperando)
+const LISTO_DESDE = JSON.parse(localStorage.getItem('cocina:listoDesde') || '{}');
+function marcarListo(p) {
+  if (p.estado === 'listo' && !LISTO_DESDE[p.id]) LISTO_DESDE[p.id] = Date.now();
+}
+function guardarListos() {
+  const vivos = new Set(C.pedidos.filter((p) => p.estado === 'listo').map((p) => p.id));
+  Object.keys(LISTO_DESDE).forEach((id) => { if (!vivos.has(id)) delete LISTO_DESDE[id]; });
+  localStorage.setItem('cocina:listoDesde', JSON.stringify(LISTO_DESDE));
+}
 const C = { local: null, pedidos: [], vistos: new Set(), sonido: true, conectado: false, primeraCarga: true, turno: false };
 
 // Cada etapa usa una copia de la comanda: amarilla (nueva), rosada (en cocina), blanca (lista)
@@ -99,6 +109,7 @@ async function cargarPedidos() {
   const recienLlegados = C.primeraCarga ? new Set() : new Set(nuevos.map((p) => p.id));
   C.primeraCarga = false;
   C.pedidos = data;
+  data.forEach(marcarListo); guardarListos();
   pintarTablero(recienLlegados);
 }
 
@@ -122,16 +133,21 @@ function escucharCambios() {
   setInterval(cargarPedidos, 30000);
 }
 
+// Nuevos y En el horno: minutos desde que pidieron (amarillo a los 10, rojo a los 15).
+// Para servir: minutos esperando en el pase (rojo a los 4: se enfría).
 function tiempo(p) {
-  const seg = Math.max(0, Math.floor((Date.now() - new Date(p.created_at)) / 1000));
+  const listo = p.estado === 'listo';
+  const desde = listo ? (LISTO_DESDE[p.id] || Date.now()) : new Date(p.created_at).getTime();
+  const seg = Math.max(0, Math.floor((Date.now() - desde) / 1000));
   const m = Math.floor(seg / 60);
-  return { txt: pad2(m) + ':' + pad2(seg % 60), clase: p.estado === 'listo' ? 'verde' : m >= 15 ? 'rojo' : m >= 10 ? 'ambar' : '' };
+  const clase = listo ? (m >= 4 ? 'rojo' : 'verde') : m >= 15 ? 'rojo' : m >= 10 ? 'ambar' : '';
+  return { txt: pad2(m) + ':' + pad2(seg % 60), clase, etiqueta: listo ? 'esperando' : 'desde que pidió' };
 }
 
 function pintarTablero(recienLlegados = new Set()) {
   $('#tablero').innerHTML = ETAPAS.map((et) => {
     // En todas las columnas, el más antiguo arriba: es el más urgente
-    const lista = C.pedidos.filter((p) => p.estado === et.id);
+    const lista = C.pedidos.filter((p) => p.estado === et.id).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     return `<section class="columna pag-${et.pag}" aria-label="${et.titulo}">
       <div class="columna-cab banda tono-${et.tono}"><h2>${et.titulo}</h2><span class="cuenta">${lista.length}</span></div>
       ${lista.length ? lista.map((p) => comanda(p, et, recienLlegados.has(p.id))).join('') : `<p class="vacio">${et.id === 'nuevo' ? 'Sin pedidos nuevos. Suena cuando llegue uno.' : 'Nada por aquí'}</p>`}
@@ -149,7 +165,7 @@ function comanda(p, et, nueva) {
     <div class="arriba-ticket">
       <div><p class="mesa">Mesa ${p.mesas?.numero ?? '—'}</p>
         <p class="meta">Pedido ${numPedido(p.id)} · ${hora(p.created_at)}</p></div>
-      <span class="timer ${t.clase}" data-timer="${p.id}">${ICONOS.reloj}<span>${t.txt}</span></span>
+      <span class="timer-caja"><span class="timer ${t.clase}" data-timer="${p.id}">${ICONOS.reloj}<span>${t.txt}</span></span><small>${t.etiqueta}</small></span>
     </div>
     <span class="sello-etapa">${et.sello}</span>
     ${p.nota ? `<p class="nota-pedido">${ICONOS.alerta}<span>${esc(p.nota)}</span></p>` : ''}
@@ -200,10 +216,28 @@ app.addEventListener('click', async (e) => {
   if (error) { toast(mensajeError(error)); b.disabled = false; return; }
   // actualizamos al toque en pantalla (Realtime igual confirmará)
   const p = C.pedidos.find((x) => x.id === id);
-  if (p) p.estado = estado;
+  const antes = p?.estado;
+  const desde = p && LISTO_DESDE[p.id];
+  if (p) { p.estado = estado; if (estado === 'listo') { delete LISTO_DESDE[p.id]; marcarListo(p); } }
   C.pedidos = C.pedidos.filter((x) => ['nuevo', 'preparando', 'listo'].includes(x.estado));
+  guardarListos();
   pintarTablero();
-  if (estado === 'entregado') toast(`Mesa ${p?.mesas?.numero ?? ''} servida`);
+  if (estado === 'entregado' && p) {
+    // Un toque equivocado no hace desaparecer la comanda para siempre
+    toast(`Mesa ${p.mesas?.numero ?? ''} servida`, 7000);
+    const t = $('#toast');
+    const d = document.createElement('button');
+    d.type = 'button'; d.className = 'toast-deshacer'; d.textContent = 'Deshacer';
+    d.onclick = async () => {
+      t.hidden = true;
+      const { error: e2 } = await db.from('pedidos').update({ estado: antes }).eq('id', p.id);
+      if (e2) return toast(mensajeError(e2));
+      p.estado = antes; if (!C.pedidos.includes(p)) C.pedidos.push(p);
+      if (desde) LISTO_DESDE[p.id] = desde; marcarListo(p); guardarListos();
+      pintarTablero();
+    };
+    t.append(' ', d);
+  }
   if (sonidoBloqueado()) pintarCabecera();
 });
 

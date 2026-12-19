@@ -13,7 +13,7 @@ body.cocina {
   --tomate: #D42A22; --albahaca: #13804A; --zapallo: #B4500E;
   --amarillo: #FFD23F; --amarillo-osc: #F2BA12;
   --tinta: #22160F; --papel: #FFFFFF;
-  --texto: #22160F; --texto-2: #5E4D45; --texto-3: #85756D;
+  --texto: #22160F; --texto-2: #5E4D45; --texto-3: #76665E;
   --fondo: #EFE9E5; --superficie: #FFFFFF; --superficie-2: #F5F1EE; --superficie-3: #ECE4DF;
   --linea: #ECE4DF; --linea-fuerte: #D9CCC5;
   --rojo: #D42A22; --rojo-osc: #B71D17; --rojo-suave: #FDE6E3;
@@ -136,3 +136,15 @@ body.cocina :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3p
 }
 @media (min-width: 700px) { .cocina .tablero { align-items: stretch; } .cocina .columna { justify-content: flex-start; } }
 @media (max-width: 599px) { .cocina .reloj { display: none; } }
+
+/* 19-dic: el reloj dice qué mide; deshacer "servido"; celular sin columnas vacías gigantes */
+.cocina .timer-caja { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.cocina .timer-caja small { font-size: 12.5px; font-weight: 600; color: var(--texto-2); }
+.cocina #toast .toast-deshacer { margin-left: 10px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--amarillo); color: #3A0B06; font: 700 14px var(--sans); cursor: pointer; }
+.cocina #toast { white-space: normal; }
+.cocina .deshacer { min-height: 44px; }
+.cocina .btn-chico { min-height: 44px; }
+@media (max-width: 699px) {
+  .cocina .columna { min-height: 0; }
+  .cocina .columna > .vacio { padding: 14px; font-size: 15px; }
+}

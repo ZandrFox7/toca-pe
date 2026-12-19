@@ -163,7 +163,7 @@ function pintarPestanas() {
   const boton = ([id, t, ic]) => `<button type="button" data-sec="${id}" class="${A.seccion === id ? 'activo' : ''}" ${A.seccion === id ? 'aria-current="page"' : ''}>${ICONOS[ic]}<span>${t}</span>${globo(id)}</button>`;
   const nav = $('#pestanas');
   if (nav) nav.innerHTML = `<p class="lat-grupo">Servicio</p>${SECCIONES.filter((x) => x[3] === 'servicio').map(boton).join('')}
-    <p class="lat-grupo">Configurar</p>${SECCIONES.filter((x) => x[3] === 'config').map(boton).join('')}`;
+    <p class="lat-grupo cfg">Configurar</p>${SECCIONES.filter((x) => x[3] === 'config').map(boton).join('')}`;
   const tb = $('#tabbar');
   const enConfig = SECCIONES.find((x) => x[0] === A.seccion)?.[3] === 'config';
   if (tb) tb.innerHTML = SECCIONES.filter((x) => x[3] === 'servicio').map(boton).join('')
@@ -172,9 +172,9 @@ function pintarPestanas() {
 function hojaMas() {
   return `<div class="mas-fondo" data-acc="cerrarMas"><div class="mas-hoja" role="dialog" aria-modal="true" aria-label="Más opciones" data-dentro>
     <span class="agarre" aria-hidden="true"></span>
-    <p class="lat-grupo">Configurar</p>
+    <p class="lat-grupo cfg">Configurar</p>
     ${SECCIONES.filter((x) => x[3] === 'config').map(([id, t, ic]) => `<button type="button" class="mas-op ${A.seccion === id ? 'activo' : ''}" data-sec="${id}">${ICONOS[ic]}<span>${t}</span></button>`).join('')}
-    <p class="lat-grupo">Atajos</p>
+    <p class="lat-grupo atajos">Atajos</p>
     <a class="mas-op" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}<span>Ver la carta</span>${ICONOS.externo}</a>
     <button type="button" class="mas-op" onclick="salir()">${ICONOS.salir}<span>Salir</span></button>
   </div></div>`;
@@ -185,6 +185,7 @@ app.addEventListener('click', async (e) => {
   if (sec) {
     A.mas = false;
     A.seccion = sec.dataset.sec;
+    const t = $('#toast'); if (t) t.hidden = true;
     window.scrollTo(0, 0);
     if (['resumen', 'sala', 'cocina', 'caja'].includes(A.seccion)) await cargarPedidosHoy();
     pintar();
@@ -214,7 +215,7 @@ function resumen() {
   const pendientes = [
     ...A.llamadas.map((l) => `<div class="pendiente ${l.tipo}"><span class="pend-mesa">${numMesa(l.mesa_id)}</span>
       <span class="pend-txt"><b>${l.tipo === 'cuenta' ? 'Pide la cuenta' : 'Llama al mozo'}</b><small>${l.tipo === 'cuenta' && l.metodo_pago ? 'Paga con ' + METODOS[l.metodo_pago] + ' · ' : ''}desde las ${hora(l.created_at)}</small></span>
-      ${l.tipo === 'cuenta' ? `<button class="btn btn-chico btn-primario" data-acc="irCaja" data-id="${l.mesa_id}">Cobrar</button>` : `<button class="btn btn-chico btn-borde" data-acc="atender" data-id="${l.mesa_id}">Ya fui</button>`}</div>`),
+      ${l.tipo === 'cuenta' ? `<button class="btn btn-chico btn-cobrar" data-acc="irCaja" data-id="${l.mesa_id}">Cobrar</button>` : `<button class="btn btn-chico btn-borde" data-acc="atender" data-id="${l.mesa_id}">Ya fui</button>`}</div>`),
     ...tarde.map((p) => `<div class="pendiente tarde"><span class="pend-mesa">${p.mesas?.numero ?? '—'}</span>
       <span class="pend-txt"><b>Pedido demorado</b><small>${Math.floor((Date.now() - new Date(p.created_at)) / 60000)} min · ${ETIQUETA_ESTADO[p.estado][0]}</small></span>
       <a class="btn btn-chico btn-borde" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Ver cocina</a></div>`)
@@ -308,7 +309,7 @@ function cocina() {
         const min = Math.floor((Date.now() - new Date(p.created_at)) / 60000);
         return `<div class="mini-ticket"><div class="linea"><b>Mesa ${p.mesas?.numero ?? '—'}</b><span class="chip ${min >= 15 ? 'chip-rosada' : min >= 10 ? 'chip-amarilla' : ''}">${min} min</span></div>
           <p class="pequeno">${(p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre_plato)}`).join('<br>')}</p>
-          ${p.nota ? `<p class="pequeno" class="texto-aviso">Nota: ${esc(p.nota)}</p>` : ''}
+          ${p.nota ? `<p class="pequeno texto-aviso">Nota: ${esc(p.nota)}</p>` : ''}
           <button class="btn btn-chico ${sig === 'entregado' ? 'btn-borde' : 'btn-primario'}" data-acc="mover" data-id="${p.id}" data-a="${sig}">${boton}</button></div>`;
       }).join('') : '<p class="vacio chico">Nada por aquí</p>'}</div>`;
   };
@@ -337,13 +338,15 @@ function caja() {
       const ped = activos().filter((p) => p.mesa_id === mid);
       const pide = A.llamadas.find((l) => l.mesa_id === mid && l.tipo === 'cuenta');
       const t = ped.reduce((a, p) => a + Number(p.total), 0);
+      const enCocina = ped.filter((p) => ['nuevo', 'preparando'].includes(p.estado));
       return `<div class="mesa-card ${pide ? 'cuenta' : 'ocupada'}" id="cobro-${mid}">
         <div class="linea"><b class="mesa-n">Mesa ${numMesa(mid)}</b>${pide ? `<span class="estado-mesa">Pide cuenta · ${METODOS[pide.metodo_pago] || ''}</span>` : ''}</div>
         <p class="pequeno texto-gris">${ped.flatMap((p) => p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre_plato)}`).join(' · ')}</p>
         <p class="mesa-total">${soles(t)}</p>
-        ${ped.some((p) => ['nuevo', 'preparando'].includes(p.estado)) ? '<p class="pequeno" class="texto-aviso">Tiene pedidos en cocina. Cobra cuando estén listos.</p>' : ''}
-        <p class="kicker">Cobrar con</p>
-        <div class="acciones">${Object.entries(METODOS).map(([k, tx]) => `<button class="btn btn-chico ${pide?.metodo_pago === k ? 'btn-primario' : 'btn-borde'}" data-acc="cobrar" data-id="${mid}" data-m="${k}">${tx}</button>`).join('')}</div>
+        ${enCocina.length ? `<div class="falta-cocina">${ICONOS.fuego}<span><b>Falta servir ${enCocina.length === 1 ? '1 pedido' : enCocina.length + ' pedidos'}</b>${enCocina.map((p) => `${ETIQUETA_ESTADO[p.estado][0]} · ${Math.floor((Date.now() - new Date(p.created_at)) / 60000)} min`).join(', ')}. Se cobra cuando salga todo.</span>
+          <a class="btn btn-chico btn-borde" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Ver cocina</a></div>` : ''}
+        <p class="kicker">${enCocina.length ? 'Cobrar con (cuando esté todo servido)' : 'Cobrar con'}</p>
+        <div class="acciones">${Object.entries(METODOS).map(([k, tx]) => `<button class="btn btn-chico ${pide?.metodo_pago === k ? 'btn-cobrar' : 'btn-borde'}" data-acc="cobrar" data-id="${mid}" data-m="${k}" ${enCocina.length ? 'disabled' : ''}>${tx}</button>`).join('')}</div>
       </div>`;
     }).join('')}</div>` : '<p class="vacio">No hay mesas por cobrar.</p>'}
     <h2 class="sub">Movimientos de hoy</h2>
@@ -408,7 +411,7 @@ function formPlato(p = {}) {
       <input name="alergenos" maxlength="200" value="${esc(p.alergenos || '')}"></label>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="miniatura" style="width:80px;height:80px" id="vista-foto">${p.id ? dibujoPlato(p, A.categorias) : miniFoto(null)}</div>
-      <label class="campo" style="flex:1">Foto (JPG o PNG, ideal menos de 1 MB)<input name="foto" type="file" accept="image/*"></label>
+      <div class="campo" style="flex:1">Foto (JPG o PNG, ideal menos de 1 MB)${subirArchivo('foto', p?.foto_url ? 'Cambiar foto' : 'Subir foto')}</div>
     </div>
     <label class="campo-check"><input type="checkbox" name="disponible" ${p.disponible === false ? '' : 'checked'}> Disponible (desmarca si está agotado)</label>
     <div class="modal-pie">
@@ -524,15 +527,14 @@ function mesas() {
       <p class="pequeno texto-gris" style="margin:0;flex-basis:100%">Cada mesa tiene su propio QR. Al escanearlo, el cliente ve la carta y su pedido llega con el número de mesa.</p>
     </form>
     <div id="zona-impresion">
-      ${A.mesas.length ? `<div class="grilla-mesas">${A.mesas.map((m) => `<div class="comanda-sombra"><div class="comanda-hoja mesa-qr">
-        <span class="marca-toca">${esc(A.local.nombre)}</span>
-        <span class="mesa-num">Mesa ${m.numero}</span>
-        <div data-qr="${m.numero}"></div>
-        <span style="font-weight:700">Escanea para ver la carta y pedir</span>
-        <span class="url">${esc(urlCarta(m.numero))}</span>
-        <div class="acciones no-imprimir" style="justify-content:center"><a class="btn btn-borde btn-chico" href="${urlCarta(m.numero)}" target="_blank" rel="noopener">Probar</a>
-          <button class="btn btn-peligro btn-chico" data-acc="borrarMesa" data-id="${m.id}">Borrar</button></div>
-      </div></div>`).join('')}</div>` : '<p class="vacio">Aún no tienes mesas.</p>'}
+      ${A.mesas.length ? `<div class="grilla-mesas">${A.mesas.map((m, i) => `<div class="tarjeta-qr pag-${['tomate', 'albahaca', 'chicha', 'cobalto', 'mostaza'][i % 5]}">
+        <div class="tq-cab"><span class="tq-local">${esc(A.local.nombre)}</span><span class="tq-mesa"><small>Mesa</small>${m.numero}</span></div>
+        <div class="tq-figu"><div data-qr="${m.numero}"></div></div>
+        <p class="tq-txt">Escanéame y pide<small>desde tu celular, sin esperar al mozo</small></p>
+        <span class="tq-url">${esc(urlCarta(m.numero).replace(/^https?:\/\//, ''))}</span>
+        <div class="tq-acc no-imprimir"><a class="btn btn-borde btn-chico" href="${urlCarta(m.numero)}" target="_blank" rel="noopener">Probar</a>
+          <button class="btn btn-texto btn-chico tq-borrar" data-acc="borrarMesa" data-id="${m.id}">Borrar mesa</button></div>
+      </div>`).join('')}</div>` : '<p class="vacio">Aún no tienes mesas.</p>'}
     </div>`;
 }
 
@@ -544,6 +546,25 @@ function pintarQRs() {
     qr.make();
     el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   });
+}
+
+// Botón "Subir foto" en español (el campo de archivo del navegador sale en inglés)
+function subirArchivo(nombre, texto) {
+  return `<label class="subir"><input name="${nombre}" type="file" accept="image/*" class="oculto-visual">${ICONOS.foto}<span>${texto}</span><small>Ningún archivo elegido</small></label>`;
+}
+document.addEventListener('change', (e) => {
+  const lab = e.target.closest('.subir');
+  if (lab) lab.querySelector('small').textContent = e.target.files[0]?.name || 'Ningún archivo elegido';
+});
+
+// Aviso con "Deshacer" (para el cobro)
+function toastDeshacer(msg, deshacer) {
+  toast(msg, 8000);
+  const t = $('#toast');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'toast-deshacer'; b.textContent = 'Deshacer';
+  b.onclick = () => { t.hidden = true; deshacer(); };
+  t.append(' ', b);
 }
 
 // ---------- MI LOCAL ----------
@@ -561,10 +582,10 @@ function local() {
       <div style="display:flex;flex-wrap:wrap;gap:16px">
         <div class="tarjeta pila" style="flex:1 1 240px;align-items:flex-start">
           <b>Logo</b><div class="miniatura" style="width:90px;height:90px">${miniFoto(L.logo_url)}</div>
-          <input name="logo" type="file" accept="image/*"></div>
+          ${subirArchivo('logo', L.logo_url ? 'Cambiar logo' : 'Subir logo')}</div>
         <div class="tarjeta pila" style="flex:1 1 240px;align-items:flex-start">
           <b>QR de Yape / Plin</b><div class="miniatura" style="width:90px;height:90px">${L.qr_yape_url ? `<img src="${esc(L.qr_yape_url)}" alt="" style="width:100%;height:100%;object-fit:contain">` : ICONOS.foto}</div>
-          <input name="qr" type="file" accept="image/*">
+          ${subirArchivo('qr', L.qr_yape_url ? 'Cambiar QR' : 'Subir QR')}
           <span class="pequeno texto-gris">Desde tu app Yape: "Mi QR" → guardar imagen.</span></div>
       </div>
       <button class="btn btn-primario btn-grande">Guardar cambios</button>
@@ -603,11 +624,19 @@ const acciones = {
     if (enCocina.length) return toast(`La mesa ${numMesa(mesaId)} tiene ${enCocina.length} pedido(s) en cocina. Cobra cuando estén listos, o anúlalos en Movimientos.`, 5000);
     const t = ped.reduce((a, p) => a + Number(p.total), 0);
     confirmar(`¿Cobrar ${soles(t)} a la mesa ${numMesa(mesaId)}?`, `Se marca como pagado con ${METODOS[metodo]} y la mesa queda libre.`, 'Sí, cobrar', async () => {
+      const antes = ped.map((p) => [p.id, p.estado]);
       const { error } = await db.from('pedidos').update({ estado: 'pagado', metodo_pago: metodo }).in('id', ped.map((p) => p.id));
       if (error) return toast(mensajeError(error));
       const ids = A.llamadas.filter((l) => l.mesa_id === mesaId).map((l) => l.id);
       if (ids.length) await db.from('llamadas').update({ atendida: true }).in('id', ids);
-      await cargarPedidosHoy(); pintar(); toast(`Mesa ${numMesa(mesaId)} cobrada`);
+      await cargarPedidosHoy(); pintar();
+      // Por si fue la mesa o el método equivocado: se puede deshacer unos segundos
+      toastDeshacer(`Mesa ${numMesa(mesaId)} cobrada · ${METODOS[metodo]}`, async () => {
+        for (const est of [...new Set(antes.map((x) => x[1]))]) {
+          await db.from('pedidos').update({ estado: est, metodo_pago: null }).in('id', antes.filter((x) => x[1] === est).map((x) => x[0]));
+        }
+        await cargarPedidosHoy(); pintar(); toast('Cobro deshecho');
+      });
     });
   },
   anular: (id) => confirmar('¿Cancelar este pedido?', 'Desaparece de la cocina y no suma a las ventas.', 'Sí, cancelar', () => cambiarEstado(id, 'cancelado', 'Pedido cancelado')),
