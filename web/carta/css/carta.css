@@ -637,3 +637,9 @@ body.con-dock #base:has(.barra-abajo) .album > .pagina-album:last-child { paddin
 
 /* Botón con aspecto de enlace dentro de un aviso (ej. "Dejarlo como estaba") */
 .btn-link { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--tomate); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 0; }
+
+/* Nada se estira ni rebota: ni la página entera (Chrome/Android) ni la carta (iPhone).
+   Las dos barras quedan quietas siempre, como en una app (19-dic). */
+html, body { overscroll-behavior: none; }
+html:has(body.con-dock), body.con-dock { overflow: hidden; height: 100%; }
+body.con-dock #base { overscroll-behavior: none; }
