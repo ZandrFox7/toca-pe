@@ -159,14 +159,13 @@ function pintar() {
       </header>
       <main class="admin-main ${pintar.ultima !== A.seccion ? 'entra' : ''}" id="main">${({ resumen, sala, cocina, caja, platos, categorias, mesas, local })[A.seccion]()}</main>
       <footer class="pie-panel">
-        <div class="pie-marca"><b>${esc(L.nombre)}</b><span>Panel del dueño</span></div>
-        <nav class="pie-links" aria-label="Enlaces">
-          <a href="${urlCarta()}" target="_blank" rel="noopener">Ver la carta</a>
-          <a href="${conDemo('cocina.html')}" target="_blank" rel="noopener">Pantalla de cocina</a>
-          <button type="button" data-sec="mesas">Mesas y QR</button>
-          <button type="button" data-sec="local">Mi local</button>
+        <div class="pie-marca"><span class="marca-logo" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span><b>${esc(L.nombre)}</b><span class="pie-sep" aria-hidden="true"></span><span>Panel del dueño</span></div>
+        <nav class="pie-links" aria-label="Atajos">
+          <a href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}<span>Ver la carta</span></a>
+          <a href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}<span>Pantalla de cocina</span></a>
+          <button type="button" onclick="salir()">${ICONOS.salir}<span>Salir</span></button>
         </nav>
-        <p class="pie-firma">Carta QR · <a href="https://toca.pe" target="_blank" rel="noopener">toca.pe</a></p>
+        <p class="pie-firma">Carta QR por <a href="https://toca.pe" target="_blank" rel="noopener">toca.pe</a></p>
       </footer>
     </div>
     <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
