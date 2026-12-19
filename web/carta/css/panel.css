@@ -452,18 +452,21 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
 .dueno .cuerpo { display: flex; flex-direction: column; min-height: calc(100vh - var(--alto-banda, 0px)); min-width: 0; }
 .dueno .admin-main { width: 100%; flex: 1 0 auto; padding-bottom: 32px; }
 .solo-compu { display: none !important; }
-/* Footer: marca, atajos y firma. En celular deja espacio para la barra de abajo */
-.pie-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); color: var(--texto-3); font-size: 13.5px; }
-.pie-marca { display: flex; align-items: baseline; gap: 8px; margin-right: auto; }
-.pie-marca b { font: 900 italic 18px/1 var(--display); text-transform: uppercase; color: var(--texto); }
-.pie-links { display: flex; flex-wrap: wrap; gap: 0 4px; margin-left: -10px; }
-.pie-links a, .pie-links button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--texto-2); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+/* Footer: marca, atajos y firma. En celular va al final del contenido, encima de la barra de abajo */
+.pie-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; width: 100%; padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); background: #fff; color: var(--texto-3); font-size: 13.5px; }
+.pie-marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pie-marca .marca-logo { width: 26px; height: 26px; flex: none; }
+.pie-marca .marca-logo svg { width: 16px; height: 16px; }
+.pie-marca b { font: 900 italic 18px/1 var(--display); text-transform: uppercase; color: var(--texto); white-space: nowrap; }
+.pie-sep { width: 1px; height: 16px; background: var(--linea-fuerte); }
+.pie-links { display: flex; flex-wrap: wrap; gap: 0 2px; margin-left: -10px; }
+.pie-links a, .pie-links button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--texto-2); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color var(--rapido) var(--facil), color var(--rapido) var(--facil); }
+.pie-links svg { width: 16px; height: 16px; color: var(--texto-3); }
 .pie-links a:hover, .pie-links button:hover { color: var(--texto); background: var(--superficie-3); }
-.pie-firma a { color: inherit; font-weight: 600; }
-@media (max-width: 640px) {
-  .pie-panel { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .pie-links { margin-left: -10px; }
-}
+.pie-links a:hover svg, .pie-links button:hover svg { color: var(--rojo); }
+.pie-firma { margin: 0; }
+.pie-firma a { color: var(--texto-2); font-weight: 700; text-underline-offset: 3px; }
+@media (max-width: 640px) { .pie-panel { flex-direction: column; align-items: flex-start; } }
 @media (min-width: 960px) {
   .solo-compu { display: revert !important; }
   .solo-movil { display: none !important; }
@@ -474,6 +477,20 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
   .nav-donde small { font-size: 12px; font-weight: 600; color: var(--texto-3); }
   .nav-donde b { font: 900 italic 24px/1 var(--display); text-transform: uppercase; }
   .nav-primero { margin-left: auto; }
-  .pie-panel { padding: 22px 36px 28px; }
 }
-@media (min-width: 1600px) { .pie-panel { max-width: 1360px; } }
+
+/* Footer de compu: barra fija abajo, de lado a lado (también debajo del menú lateral), no se mueve */
+@media (min-width: 960px) {
+  .dueno { --alto-pie: 56px; }
+  .pie-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; flex-wrap: nowrap; height: var(--alto-pie); padding: 0 28px 0 20px; gap: 24px; box-shadow: 0 -10px 22px -20px rgba(40, 6, 0, .55); }
+  .pie-links { margin: 0 0 0 auto; flex-wrap: nowrap; }
+  .pie-links a, .pie-links button { min-height: 40px; }
+  .pie-firma { padding-left: 20px; border-left: 1px solid var(--linea); white-space: nowrap; }
+  /* El menú lateral termina donde empieza el footer; sus atajos ahora viven en el footer */
+  .dueno .lateral, .dueno:has(.banda-demo) .lateral { height: calc(100vh - var(--alto-banda, 0px) - var(--alto-pie)); }
+  .dueno .lat-pie { display: none; }
+  .dueno .cuerpo { min-height: 0; }
+  .dueno .admin { min-height: calc(100vh - var(--alto-banda, 0px)); padding-bottom: var(--alto-pie); }
+  .dueno .admin-main { padding-bottom: 40px; }
+}
+@media (min-width: 960px) and (max-width: 1180px) { .pie-firma { display: none; } }
