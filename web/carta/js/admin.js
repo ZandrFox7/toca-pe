@@ -478,15 +478,15 @@ function categorias() {
     <form id="f-cat" class="tarjeta" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px">
       <label class="campo" style="flex:1 1 200px">Nueva categoría<input name="nombre" required maxlength="40" placeholder="Ej: Postres"></label>
       <button class="btn btn-primario">Agregar</button></form>
-    ${A.categorias.length ? `<div class="tabla-wrap"><table>
+    ${A.categorias.length ? `<div class="tabla-wrap"><table class="tabla-cats">
       <thead><tr><th>Orden</th><th>Nombre</th><th>Productos</th><th></th></tr></thead>
       <tbody>${A.categorias.map((c, k) => `<tr>
         <td style="width:110px"><span class="mover">
           <button type="button" class="btn-icono" data-acc="moverCat" data-id="${c.id}" data-dir="-1" aria-label="Subir ${esc(c.nombre)}" ${k === 0 ? 'disabled' : ''}>${ICONOS.atras}</button>
           <button type="button" class="btn-icono abajo" data-acc="moverCat" data-id="${c.id}" data-dir="1" aria-label="Bajar ${esc(c.nombre)}" ${k === A.categorias.length - 1 ? 'disabled' : ''}>${ICONOS.atras}</button></span></td>
         <td><input value="${esc(c.nombre)}" data-nombrecat="${c.id}" maxlength="40" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--linea);background:var(--superficie-2);color:inherit"></td>
-        <td>${cuenta(c.id)}</td>
-        <td><button class="btn btn-peligro btn-chico" data-acc="borrarCat" data-id="${c.id}">Borrar</button></td></tr>`).join('')}
+        <td class="c-cuenta">${cuenta(c.id)}<span class="solo-cel"> ${cuenta(c.id) === 1 ? 'producto' : 'productos'}</span></td>
+        <td class="c-borrar"><button class="btn btn-peligro btn-chico" data-acc="borrarCat" data-id="${c.id}">Borrar</button></td></tr>`).join('')}
       </tbody></table></div><p class="pequeno texto-gris">Usa las flechas para cambiar el orden en la carta. El nombre se guarda solo al salir del campo.</p>` : '<p class="vacio">Aún no tienes categorías.</p>'}`;
 }
 
