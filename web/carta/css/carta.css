@@ -634,3 +634,6 @@ body.con-dock .dock { box-shadow: 0 -1px 0 var(--linea), 0 -8px 18px -12px rgba(
 body.con-dock .barra-abajo { bottom: calc(var(--alto-dock, 70px) + 0px); }
 body.con-dock .album > .pagina-album:last-child { padding-bottom: 32px; }
 body.con-dock #base:has(.barra-abajo) .album > .pagina-album:last-child { padding-bottom: 104px; }
+
+/* Botón con aspecto de enlace dentro de un aviso (ej. "Dejarlo como estaba") */
+.btn-link { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--tomate); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 0; }

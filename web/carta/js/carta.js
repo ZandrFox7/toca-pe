@@ -313,9 +313,8 @@ const cuentaCarrito = () => S.carrito.reduce((a, c) => a + c.cantidad, 0);
 
 function barraNav() {
   const L = S.local;
-  const enCarta = S.pantalla === 'carta';
+  // La misma barra en todas las pantallas (como una app): para moverse está la barra de abajo
   return `<header class="nav"><div class="contenedor">
-    ${enCarta ? '' : `<button class="btn-icono" data-acc="volver" aria-label="Volver">${ICONOS.atras}</button>`}
     <a class="marca" href="#" data-acc="ir" data-p="carta">
       <span class="marca-logo">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
       <span><b>${esc(L.nombre)}</b><small>Pizza al horno</small></span></a>
@@ -456,7 +455,7 @@ function barraPedido() {
 
 // Barra de abajo, como en una app: Carta · Pedido · Mozo · Cuenta
 function dock() {
-  if (!S.mesa || !['carta', 'carrito', 'pedido', 'pago'].includes(S.pantalla)) return '';
+  if (!S.mesa) return '';
   const n = cuentaCarrito();
   const ult = ultimoPedido();
   const destinoPedido = n || !ult ? 'carrito' : 'pedido';
@@ -528,7 +527,7 @@ function vistaCarrito() {
   }).join('');
   return `<main class="contenedor angosto pagina">
     <h1 class="titulo-pagina">${S.editando ? 'Cambiar mi pedido' : 'Tu pedido'}</h1>
-    ${S.editando ? `<p class="aviso">Estás cambiando el pedido N° ${numPedido(S.editando)}. La cocina todavía no lo empezó.</p>` : ''}
+    ${S.editando ? `<p class="aviso"><span>Estás cambiando el pedido N° ${numPedido(S.editando)}. La cocina todavía no lo empezó. <button type="button" class="btn-link" data-acc="volver">Dejarlo como estaba</button></span></p>` : ''}
     ${cuenta ? `<div class="panel"><ul class="lineas">${renglones}</ul>
         <div class="comanda-total"><span>Total</span><span>${soles(totalCarrito())}</span></div></div>`
       : `<p class="vacio">Todavía no agregaste nada. <a href="#" data-acc="ir" data-p="carta">Ver la carta</a></p>`}
