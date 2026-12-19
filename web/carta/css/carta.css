@@ -191,7 +191,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 /* =========================================================
    EL ÁLBUM: una página de color por categoría
    ========================================================= */
-.album { padding-bottom: 8px; }
+.album { padding-bottom: 0; }
 .aviso-mesa { margin-top: 14px; }
 .pagina-album {
   position: relative; color: #fff; padding: 18px 0 36px; scroll-margin-top: 124px;
@@ -590,3 +590,24 @@ body.entrada .figu { animation: cae .7s var(--facil) both; animation-delay: calc
   .tab { flex-direction: row; justify-content: flex-start; min-height: 52px; padding: 7px 14px 7px 9px; text-align: left; gap: 10px; }
   .tab-txt { font-size: 14.5px; }
 }
+
+/* 19-dic: una categoría a la vez (como pasar de página en el álbum) */
+.pagina-album { min-height: calc(100vh - 150px); min-height: calc(100dvh - 150px); }
+.pagina-album.cambia .figu { animation: cae .45s var(--facil) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.pagina-album.cambia .pag-cab { animation: entra-lado .4s var(--facil) both; }
+.pag-siguiente {
+  display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; width: 100%; margin-top: 26px; padding: 14px 18px;
+  border: 0; border-radius: 18px; text-align: left; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, var(--pag), var(--pag-osc, var(--pag))); box-shadow: 0 0 0 4px #fff, 0 14px 24px -12px rgba(30, 4, 0, .6);
+  transform: rotate(-.6deg); transition: transform .3s var(--rebote);
+}
+.pag-siguiente small { flex-basis: 100%; font-size: 13px; font-weight: 600; opacity: .92; }
+.pag-siguiente b { flex: 1; font: 900 italic 30px/1 var(--display); text-transform: uppercase; }
+.pag-siguiente svg { width: 26px; height: 26px; transform: rotate(180deg); }
+.pag-siguiente:active { transform: scale(.97); }
+@media (hover: hover) { .pag-siguiente:hover { transform: rotate(0) translateY(-2px); } }
+@media (min-width: 980px) { .pag-siguiente { grid-column: 2; max-width: 420px; justify-self: end; } }
+/* La página de color llega hasta abajo (sin franja de otro color bajo la barra) */
+#base:has(> .album) { padding-bottom: 0 !important; }
+.album > .pagina-album:last-child { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+@media (min-width: 980px) { .album > .pagina-album:last-child { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }

@@ -188,7 +188,6 @@ function render() {
   const foco = f && f.dataset && f.dataset.acc ? `[data-acc="${f.dataset.acc}"]${f.dataset.id ? `[data-id="${f.dataset.id}"]` : ''}${f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}${f.dataset.t ? `[data-t="${f.dataset.t}"]` : ''}` : null;
   pintar();
   if (foco) app.querySelector(foco)?.focus({ preventScroll: true });
-  espiarCategorias();
 }
 
 // Al bajar por la carta, se marca la página (categoría) que estás viendo
@@ -303,7 +302,7 @@ function pastillaPedido() {
 }
 
 // Colores de página del álbum: cada categoría tiene el suyo
-const PAGINAS = ['tomate', 'albahaca', 'chicha', 'cobalto', 'mostaza'];
+const PAGINAS = ['tomate', 'albahaca', 'chicha', 'cobalto', 'zapallo'];
 const colorCat = (catId) => PAGINAS[Math.max(0, S.categorias.findIndex((c) => c.id === catId)) % PAGINAS.length];
 // Número de figurita: el orden del plato en toda la carta (01, 02, ...)
 const numFigurita = (d) => {
@@ -353,14 +352,18 @@ function vistaCarta() {
       <span class="tab-txt">${esc(c.nombre)}</span></button>`; }).join('')}</div></nav>
     <main class="album" id="carta">
       ${S.mesa ? '' : `<p class="contenedor aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
-      ${S.categorias.map((c, n) => {
+      ${S.categorias.filter((c) => c.id === S.cat).map((c) => {
+        // Solo se ve la categoría elegida, como una página del álbum a la vez
         const platos = S.platos.filter((p) => p.categoria_id === c.id);
+        const n = S.categorias.indexOf(c);
+        const sig = S.categorias[n + 1] || (S.categorias.length > 1 ? S.categorias[0] : null);
         return `<section class="pagina-album pag-${colorCat(c.id)}" id="cat-${c.id}" aria-labelledby="t-${c.id}"><div class="contenedor">
           <header class="pag-cab"><h2 id="t-${c.id}">${esc(c.nombre)}</h2>
             ${(() => { const tengo = platos.filter((d) => llevaDe(d)).length; return tengo
               ? `<span class="pag-cuenta tengo">${tengo}/${platos.length}<small>en tu pedido</small></span>`
               : `<span class="pag-cuenta">${platos.length} ${platos.length === 1 ? 'opción' : 'opciones'}<small>${platos.some((d) => d.precio_grande) ? 'Toca para ver tamaños' : 'Toca + para agregar'}</small></span>`; })()}</header>
           <div class="figus">${platos.map((d, k) => figurita(d, k)).join('')}</div>
+          ${sig ? `<button type="button" class="pag-siguiente pag-${colorCat(sig.id)}" data-acc="cat" data-id="${sig.id}"><small>${n + 1 < S.categorias.length ? 'Siguiente página' : 'Volver al inicio'}</small><b>${esc(sig.nombre)}</b>${ICONOS.atras}</button>` : ''}
         </div></section>`;
       }).join('')}
     </main>`;
@@ -619,9 +622,12 @@ app.addEventListener('click', async (e) => {
       else S.pantalla = 'carta';
       break;
     case 'cat': {
+      if (S.cat === b.dataset.id) return;
       S.cat = b.dataset.id;
-      $$('.tab').forEach((t) => t.classList.toggle('activo', t === b));
-      document.getElementById('cat-' + S.cat)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      render();
+      window.scrollTo(0, 0);
+      $('.pagina-album')?.classList.add('cambia');
+      $('.tab.activo')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       return;
     }
     case 'abrir': S.hojaNueva = true; S.sel = platoPorId(b.dataset.id); S.cant = 1; S.nota = ''; S.tamano = 'normal'; break;
