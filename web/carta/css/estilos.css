@@ -988,3 +988,6 @@ body.con-dock.con-barra { padding-bottom: calc(150px + env(safe-area-inset-botto
 html, body { overscroll-behavior: none; }
 .banda-demo { position: sticky; top: 0; z-index: 40; }
 .cab-cocina { top: var(--alto-banda, 0px); }
+/* En celular la franja demo va en una línea */
+@media (max-width: 600px) { .banda-largo { display: none; } }
+.solo-cel { display: none; }

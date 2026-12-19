@@ -29,7 +29,7 @@ if (MODO_DEMO && /(admin|cocina)(\.html)?$/.test(location.pathname)) document.ad
   b.className = 'banda-demo';
   const carta = location.pathname.replace(/(admin|cocina)(\.html)?$/, '') + (location.protocol === 'file:' ? 'index.html' : '');
   b.innerHTML = DEMO_FALSO ? 'Modo demo: datos de prueba, nada se guarda.'
-    : 'Demo en vivo: aquí llegan los pedidos que hagas desde la carta. <a href="' + carta + '" target="_blank" rel="noopener">Abrir la carta (mesa 1)</a>';
+    : 'Demo en vivo<span class="banda-largo">: aquí llegan los pedidos que hagas desde la carta</span>. <a href="' + carta + '" target="_blank" rel="noopener">Abrir la carta (mesa 1)</a>';
   document.body.prepend(b);
   // La franja queda fija arriba; la barra de arriba se pega justo debajo (nada se mueve al desplazar)
   new ResizeObserver(() => document.documentElement.style.setProperty('--alto-banda', b.offsetHeight + 'px')).observe(b);

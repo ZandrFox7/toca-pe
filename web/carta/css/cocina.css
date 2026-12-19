@@ -148,3 +148,17 @@ body.cocina :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3p
   .cocina .columna { min-height: 0; }
   .cocina .columna > .vacio { padding: 14px; font-size: 15px; }
 }
+
+/* ---------- Responsive 19-dic ---------- */
+/* La comanda se adapta a su propio ancho (tablet vertical = columnas angostas) */
+.cocina .ticket { container-type: inline-size; }
+.cocina .ticket.papel .mesa { white-space: nowrap; }
+@container (max-width: 300px) {
+  .cocina .ticket.papel .arriba-ticket { flex-wrap: wrap; row-gap: 10px; }
+  .cocina .ticket.papel .arriba-ticket > div:first-child { flex: 1 1 100%; }
+  .cocina .timer-caja { flex: 1 1 100%; flex-direction: row; justify-content: space-between; align-items: center; }
+  .cocina .ticket.papel .mesa { font-size: 34px; }
+  .cocina .items-ticket .nombre { font-size: 22px; }
+}
+/* Pantallas grandes (TV o monitor en el pase): el tablero usa todo el ancho */
+@media (min-width: 1700px) { .cocina .tablero { max-width: 1840px; } }
