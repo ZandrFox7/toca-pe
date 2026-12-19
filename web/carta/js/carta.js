@@ -130,7 +130,7 @@ async function cargarCarta() {
     if (pedidosActivos().some((p) => p.estado !== 'pagado') || S.pantalla === 'pago' || S.menuMozo) {
       const antes = S.pantalla;
       await refrescarPedidos();
-      if (S.pantalla !== antes) { S.sel = null; S.menuMozo = false; render(); window.scrollTo(0, 0); }
+      if (S.pantalla !== antes) { S.sel = null; S.menuMozo = false; render(); arriba(); }
       else if (['pedido', 'pago'].includes(S.pantalla) || (S.pantalla === 'carta' && !S.sel && !S.menuMozo)) render();
     }
   }, 5000);
@@ -254,8 +254,13 @@ function pintar() {
     const tipo = barra ? barra.className.replace(' aparece', '') : '';
     if (barra && tipo !== S.barraVista) barra.classList.add('aparece');
     S.barraVista = tipo;
-    // Espacio abajo para el dock y la barra del pedido (estilo directo: no recalcula toda la página)
-    const abajo = $('.dock') ? ($('.barra-abajo') ? 150 : 76) : ($('.barra-abajo') ? 90 : 0);
+    // La barra de abajo es fija y aparte: la carta se desplaza solo en el espacio de arriba,
+    // así nada pasa por detrás de Carta / Pedido / Mozo / Cuenta.
+    const conDock = !!$('.dock');
+    document.body.classList.toggle('con-dock', conDock);
+    if (conDock) medirDock();
+    // Espacio abajo para la barra amarilla del pedido (estilo directo: no recalcula toda la página)
+    const abajo = $('.barra-abajo') ? (conDock ? 76 : 90) : 0;
     const pad = abajo ? `calc(${abajo}px + env(safe-area-inset-bottom))` : '';
     if (_base.style.paddingBottom !== pad) _base.style.paddingBottom = pad;
   }
@@ -266,11 +271,25 @@ function pintar() {
   }
   const bloqueo = S.sel || S.menuMozo || S.confirmarCancelar ? 'hidden' : '';
   if (document.documentElement.style.overflow !== bloqueo) document.documentElement.style.overflow = bloqueo;
+  if (_base.style.overflow !== bloqueo) _base.style.overflow = bloqueo;
   S.pegado = null;
   S.hojaNueva = false;
   // La primera vez, la carta aparece de a poco
   if (!render.yaEntro && p === 'carta') { render.yaEntro = true; document.body.classList.add('entrada'); setTimeout(() => document.body.classList.remove('entrada'), 1600); }
 }
+
+// Alto real de la barra de abajo (cambia con el notch o si se sube por un globo del hosting)
+let _obsDock;
+function medirDock() {
+  const d = $('.dock');
+  if (!d || d === medirDock.ultimo) return;
+  medirDock.ultimo = d;
+  _obsDock?.disconnect();
+  _obsDock = new ResizeObserver(() => document.documentElement.style.setProperty('--alto-dock', d.offsetHeight + 'px'));
+  _obsDock.observe(d);
+}
+// Sube al inicio de la pantalla (la carta se desplaza dentro de #base cuando hay barra de abajo)
+const arriba = () => (document.body.classList.contains('con-dock') && _base ? _base : window).scrollTo(0, 0);
 
 const cuentaCarrito = () => S.carrito.reduce((a, c) => a + c.cantidad, 0);
 
@@ -625,7 +644,7 @@ app.addEventListener('click', async (e) => {
       if (S.cat === b.dataset.id) return;
       S.cat = b.dataset.id;
       render();
-      window.scrollTo(0, 0);
+      arriba();
       $('.pagina-album')?.classList.add('cambia');
       $('.tab.activo')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       return;
@@ -702,7 +721,7 @@ app.addEventListener('click', async (e) => {
       break;
   }
   render();
-  if (S.pantalla !== antes) window.scrollTo(0, 0);
+  if (S.pantalla !== antes) arriba();
 });
 
 app.addEventListener('input', (e) => {
@@ -756,7 +775,7 @@ async function enviarPedido() {
   await refrescarPedidos();
   S.pantalla = 'pedido';
   render();
-  window.scrollTo(0, 0);
+  arriba();
 }
 
 
