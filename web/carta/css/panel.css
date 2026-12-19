@@ -476,7 +476,9 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
   .nav-donde { display: flex !important; flex-direction: column; gap: 3px; min-width: 0; }
   .nav-donde small { font-size: 12px; font-weight: 600; color: var(--texto-3); }
   .nav-donde b { font: 900 italic 24px/1 var(--display); text-transform: uppercase; }
-  .nav-primero { margin-left: auto; }
+  .nav-extra { display: flex !important; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-left: auto; min-width: 0; color: var(--texto-3); font-size: 14px; font-weight: 600; }
+  .nav-extra .btn-primario { min-height: 44px; }
+  .nav-extra .btn + .btn { margin-left: 0; }
 }
 
 /* Footer de compu: barra fija abajo, de lado a lado (también debajo del menú lateral), no se mueve */
@@ -494,3 +496,84 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
   .dueno .admin-main { padding-bottom: 40px; }
 }
 @media (min-width: 960px) and (max-width: 1180px) { .pie-firma { display: none; } }
+
+/* ---------- Contenido del panel (19-dic, tarde) ---------- */
+/* Mi local: datos a la izquierda, imágenes a la derecha en pantallas anchas */
+.form-local { display: grid; gap: 18px; max-width: 1120px; }
+.form-local .fl-imagenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; align-content: start; }
+.form-local .fl-imagenes .tarjeta { align-items: flex-start; }
+.form-local .fl-guardar { justify-self: stretch; }
+@media (min-width: 1200px) {
+  .form-local { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; column-gap: 28px; }
+  .form-local .fl-guardar { grid-column: 1 / -1; justify-self: start; width: auto; min-width: 280px; }
+}
+@media (min-width: 960px) {
+  /* El contenido arranca alineado con la barra de arriba (sin margen vacío a la izquierda) y usa el ancho disponible */
+  .dueno .admin-main { max-width: none; margin: 0; padding: 28px 36px 40px; }
+  .dueno .pie-panel { max-width: none; }
+  /* El título de la sección vive en la barra de arriba: no se repite dentro del contenido */
+  .dueno .nav-donde b { font-size: 30px; }
+  .dueno .admin-main > .cab { display: none; }
+  .dueno .admin-main > .cab { justify-content: space-between; align-items: center; min-height: 0; margin-bottom: 20px; }
+  .dueno .admin-main > .cab > .btn, .dueno .admin-main > .cab > .acciones-cab { margin-left: auto; }
+}
+@media (min-width: 1600px) { .dueno .admin-main { max-width: none; } }
+
+/* ---------- Tabla de productos (DataTables) con la voz del panel ---------- */
+.dueno .tabla-dt { overflow: visible; padding: 0; }
+.dueno .dt-filtro-cat { display: flex; gap: 8px; padding: 16px 16px 4px; overflow-x: auto; scrollbar-width: none; }
+.dueno .dt-filtro-cat::-webkit-scrollbar { display: none; }
+.dueno .dt-filtro-cat button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 999px; background: var(--superficie); color: var(--texto-2); font: 600 14px/1 var(--sans); cursor: pointer; transition: background-color var(--rapido) var(--facil), color var(--rapido) var(--facil), border-color var(--rapido) var(--facil); }
+.dueno .dt-filtro-cat button i { font-style: normal; font-size: 12px; min-width: 20px; padding: 3px 6px; border-radius: 99px; background: var(--superficie-3); color: var(--texto-2); text-align: center; }
+.dueno .dt-filtro-cat button:hover { border-color: var(--linea-fuerte); color: var(--texto); }
+.dueno .dt-filtro-cat button.activo { background: var(--tinta, #1E1915); border-color: transparent; color: #fff; }
+.dueno .dt-filtro-cat button.activo i { background: var(--amarillo); color: var(--tinta-amarilla); }
+.dueno .dt-container { font: inherit; color: inherit; }
+.dueno .dt-container .dt-layout-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; padding: 12px 16px; }
+.dueno .dt-container .dt-layout-row.dt-layout-table { display: block; padding: 0; overflow-x: auto; }
+.dueno .dt-container .dt-layout-cell { display: flex; align-items: center; gap: 10px; padding: 0; }
+.dueno .dt-container .dt-layout-cell.dt-layout-full { display: block; }
+.dueno .dt-container .dt-search { flex: 1 1 260px; }
+.dueno .dt-container .dt-layout-cell.dt-layout-start:has(.dt-search) { flex: 1 1 260px; }
+.dueno .dt-container .dt-search label { display: none; }
+.dueno .dt-container .dt-search input { width: 100%; max-width: 380px; min-height: 44px; margin: 0; padding: 0 14px 0 40px; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237A6F68' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center; font: 500 15px/1 var(--sans); color: var(--texto); }
+.dueno .dt-container .dt-search input:focus { outline: 2px solid var(--rojo); outline-offset: 1px; background-color: #fff; }
+.dueno .dt-container .dt-length { display: flex; align-items: center; gap: 8px; color: var(--texto-3); font-size: 14px; white-space: nowrap; }
+.dueno .dt-container .dt-length select { min-height: 40px; margin: 0; padding: 0 30px 0 12px; border: 1px solid var(--linea); border-radius: 10px; background-color: var(--superficie); font: 600 14px var(--sans); color: var(--texto); }
+.dueno .dt-container .dt-info { padding: 0; color: var(--texto-3); font-size: 14px; }
+.dueno .dt-container .dt-paging { display: flex; }
+.dueno .dt-container .dt-paging nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.dueno .dt-container .dt-paging .dt-paging-button { min-width: 40px; min-height: 40px; margin: 0; padding: 0 10px; border: 1px solid transparent !important; border-radius: 10px; background: none !important; color: var(--texto-2) !important; font: 700 14px/1 var(--sans); box-shadow: none !important; }
+.dueno .dt-container .dt-paging .dt-paging-button:hover:not(.disabled):not(.current) { background: var(--superficie-3) !important; color: var(--texto) !important; }
+.dueno .dt-container .dt-paging .dt-paging-button.current { background: var(--rojo) !important; color: #fff !important; }
+.dueno .dt-container .dt-paging .dt-paging-button.disabled { opacity: .35; }
+.dueno table.dataTable { width: 100% !important; margin: 0; border-collapse: collapse; }
+.dueno table.dataTable > thead > tr > th { padding: 12px 16px; border-bottom: 1px solid var(--linea) !important; border-top: 1px solid var(--linea); background: var(--superficie-2); text-align: left; }
+.dueno table.dataTable > tbody > tr > td { padding: 10px 16px; text-align: left; vertical-align: middle; }
+.dueno table.dataTable > tbody > tr:hover > td { background: var(--superficie-2); }
+.dueno table.dataTable > thead .dt-column-order { opacity: .5; }
+.dueno table.dataTable > thead th.dt-ordering-asc .dt-column-order, .dueno table.dataTable > thead th.dt-ordering-desc .dt-column-order { opacity: 1; color: var(--rojo); }
+.dueno table.dataTable td.c-acc { text-align: right; }
+.dueno table.dataTable td.dt-empty { padding: 32px 16px; text-align: center; color: var(--texto-3); }
+@media (max-width: 700px) {
+  .dueno .dt-container .dt-layout-row { padding: 10px 12px; }
+  .dueno .dt-container .dt-search input { max-width: none; }
+  .dueno .dt-container .dt-layout-row:last-child { flex-direction: column-reverse; align-items: center; }
+  .dueno .dt-container .dt-layout-cell.dt-layout-end:has(.dt-length) { display: none; }
+  .dueno table.dataTable > tbody > tr.fila-plato > td { padding: 0; }
+  .dueno table.dataTable > tbody > tr.fila-plato { display: grid; }
+  .dueno table.dataTable > tbody > tr > td.c-acc { text-align: right; }
+}
+.dueno table.dataTable th.dt-type-numeric, .dueno table.dataTable td.dt-type-numeric { text-align: left !important; }
+.dueno table.dataTable th.dt-type-numeric { flex-direction: row; }
+.dueno table.dataTable th.dt-orderable-asc, .dueno table.dataTable th.dt-orderable-desc { padding-right: 34px; }
+.dueno table.dataTable th .dt-column-header { display: flex; flex-direction: row !important; justify-content: flex-start; align-items: center; gap: 6px; }
+.dueno table.dataTable th .dt-column-order { position: relative !important; inset: auto !important; flex: none; width: 12px; height: 20px; }
+@media (max-width: 700px) {
+  .dueno table.dataTable > tbody > tr.fila-plato > td { border: 0 !important; background: none !important; box-shadow: none !important; }
+  .dueno table.dataTable > tbody > tr.fila-plato { border-bottom: 1px solid var(--linea); }
+  .dueno .dt-container .dt-layout-row:first-child .dt-layout-start { flex: 1 1 100%; }
+}
+.dueno table.dataTable > tbody > tr > td { border-top: 1px solid var(--linea) !important; }
+.dueno table.dataTable > tbody > tr:first-child > td { border-top: 0 !important; }
+@media (min-width: 960px) { .dueno .barra-sup.sec-cocina .nav-btn-cocina { display: none; } }
