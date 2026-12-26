@@ -27,6 +27,7 @@ const conDemo = (url) => MODO_DEMO ? url + (url.includes('?') ? '&' : '?') + 'de
 if (MODO_DEMO && /(admin|cocina)(\.html)?$/.test(location.pathname)) document.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('div');
   b.className = 'banda-demo';
+  b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Aviso de demo');
   const carta = location.pathname.replace(/(admin|cocina)(\.html)?$/, '') + (location.protocol === 'file:' ? 'index.html' : '');
   b.innerHTML = DEMO_FALSO ? 'Modo demo: datos de prueba, nada se guarda.'
     : 'Demo en vivo<span class="banda-largo">: aquí llegan los pedidos que hagas desde la carta</span>. <a href="' + carta + '" target="_blank" rel="noopener">Abrir la carta (mesa 1)</a>';
