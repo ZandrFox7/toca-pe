@@ -71,7 +71,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .panel .btn-primario:disabled, .hoja .btn-primario:disabled { background: var(--claro, #F5F1EE); color: var(--tinta-3); box-shadow: inset 0 0 0 2px var(--linea-fuerte); }
 ::selection { background: var(--amarillo); color: var(--tinta); }
 :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; border-radius: 10px; }
-.oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.oculto-visual { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .precio, .figu-precio, .pago-total, .comanda-total, .meta-pedido { font-variant-numeric: tabular-nums; }
 
 .contenedor { max-width: 1160px; margin: 0 auto; padding: 0 16px; }

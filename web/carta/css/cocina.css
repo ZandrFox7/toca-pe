@@ -90,7 +90,7 @@ body.cocina :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3p
 .cocina .sello-etapa { display: none; }
 .cocina .ticket.papel .nota-pedido { background: var(--ambar-suave); color: #6B3F00; border-radius: 12px; font-size: 17px; }
 
-.cocina .items-ticket li { border-bottom: 1px solid var(--linea); padding: 10px 4px; border-radius: 10px; }
+.cocina .items-ticket .it { border-bottom: 1px solid var(--linea); padding: 10px 4px; border-radius: 10px; }
 .cocina .items-ticket .cant {
   min-width: 44px; height: 44px; border-radius: 10px; font: 900 italic 28px/1 var(--display);
   background: var(--amarillo); color: #3A0B06; transform: rotate(-3deg);
@@ -98,9 +98,9 @@ body.cocina :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3p
 .cocina .items-ticket .nombre { font: 800 italic 26px/1.05 var(--display); text-transform: uppercase; letter-spacing: 0; }
 .cocina .items-ticket .nombre em { font-family: var(--sans); font-style: normal; font-size: 12.5px; letter-spacing: .06em; background: var(--tomate); color: #fff; padding: 3px 7px; border-radius: 6px; vertical-align: middle; }
 .cocina .items-ticket .nota { font-size: 18px; color: #A61A14; }
-.cocina .items-ticket li[data-tachar]:hover { background: var(--superficie-2); }
-.cocina .items-ticket li.hecho { opacity: .5; }
-.cocina .items-ticket li.hecho .cant { background: var(--albahaca); color: #fff; }
+.cocina .items-ticket .it[data-tachar]:hover { background: var(--superficie-2); }
+.cocina .items-ticket .it.hecho { opacity: .5; }
+.cocina .items-ticket .it.hecho .cant { background: var(--albahaca); color: #fff; }
 
 .cocina .ticket.papel .acciones-ticket { gap: 6px; }
 .cocina .ticket.papel .btn-grande { min-height: 58px; font-size: 18px; font-weight: 700; }

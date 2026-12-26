@@ -59,7 +59,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 [hidden] { display: none !important; }
 ::selection { background: var(--rojo); color: #fff; }
 :focus-visible { outline: 2px solid var(--rojo); outline-offset: 3px; border-radius: 8px; }
-.oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.oculto-visual { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 td, .timer, .reloj, .precio, .item-precio, .valor { font-variant-numeric: tabular-nums; }
 
 .contenedor { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
@@ -446,7 +446,7 @@ button.opcion:hover { border-color: var(--rojo); }
 .mesa-card.cuenta .estado-mesa { background: var(--rojo); color: #fff; }
 .acciones { display: flex; gap: 6px; flex-wrap: wrap; }
 
-.tabla-wrap { overflow-x: auto; background: var(--superficie); border: 1px solid var(--linea); border-radius: 18px; }
+.tabla-wrap { position: relative; overflow-x: auto; background: var(--superficie); border: 1px solid var(--linea); border-radius: 18px; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
 th { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3); }
@@ -741,8 +741,8 @@ tbody tr td { transition: background-color var(--rapido) var(--facil); }
 .ticket.papel.tono-rojo .sello-etapa { color: #B32A14; }
 .ticket.papel.tono-verde .sello-etapa { color: #1F7A4A; }
 .items-ticket { list-style: none; margin: 10px 0 0; padding: 0; }
-.items-ticket li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(30, 22, 19, .12); }
-.items-ticket li:last-child { border-bottom: 0; }
+.items-ticket .it { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(30, 22, 19, .12); }
+.items-ticket .it:last-child { border-bottom: 0; }
 .items-ticket .cant { min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--tinta); color: var(--papel); font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
 .items-ticket .nombre { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .items-ticket .nombre em { font-style: normal; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .1em; background: var(--tinta); color: var(--papel); padding: 2px 6px; border-radius: 4px; vertical-align: 3px; }
@@ -882,11 +882,11 @@ th { font-size: 12px; letter-spacing: .08em; }
 .mini-ticket .btn { margin-top: 6px; align-self: flex-start; }
 
 /* Cocina: tachar productos hechos */
-.items-ticket li[data-tachar] { cursor: pointer; border-radius: 8px; transition: background-color var(--rapido) var(--facil), opacity var(--rapido) var(--facil); }
-.items-ticket li[data-tachar]:hover { background: rgba(30, 22, 19, .05); }
-.items-ticket li.hecho { opacity: .45; }
-.items-ticket li.hecho .nombre { text-decoration: line-through; text-decoration-thickness: 2px; }
-.items-ticket li.hecho .cant { background: #1F7A4A; }
+.items-ticket .it[data-tachar] { cursor: pointer; border-radius: 8px; transition: background-color var(--rapido) var(--facil), opacity var(--rapido) var(--facil); }
+.items-ticket .it[data-tachar]:hover { background: rgba(30, 22, 19, .05); }
+.items-ticket .it.hecho { opacity: .45; }
+.items-ticket .it.hecho .nombre { text-decoration: line-through; text-decoration-thickness: 2px; }
+.items-ticket .it.hecho .cant { background: #1F7A4A; }
 
 /* Detalle de la cuenta de la mesa */
 .detalle-cuenta { margin-top: 12px; text-align: left; }

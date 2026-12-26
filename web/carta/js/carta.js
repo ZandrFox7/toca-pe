@@ -140,12 +140,13 @@ async function cargarCarta() {
 
 async function refrescarPedidos() {
   // Todas las consultas van juntas (no una tras otra) para que el estado llegue rápido
+  const estadoAntes = Object.fromEntries(S.pedidos.map((id) => [id, S.datosPedidos[id]?.estado]));
   const [respuestas] = await Promise.all([
     Promise.all(S.pedidos.map((id) => db.rpc('ver_pedido', { p_pedido_id: id }))),
     refrescarCuentaMesa()
   ]);
   S.pedidos.forEach((id, k) => {
-    const antes = S.datosPedidos[id]?.estado;
+    const antes = estadoAntes[id];
     const { data, error } = respuestas[k];
     if (error) return; // sin internet: se mantiene lo último que sabíamos
     if (data) {
@@ -398,6 +399,7 @@ function vistaCarta() {
       <span class="tab-mini ${pl[0] && bebida(pl[0]) ? 'es-bebida' : ''}" aria-hidden="true">${pl[0] ? dib(pl[0]) : ''}</span>
       <span class="tab-txt">${esc(c.nombre)}</span></button>`; }).join('')}</div></nav>
     <main class="album" id="carta">
+      <h1 class="oculto-visual">Carta de ${esc(S.local.nombre)}</h1>
       ${S.mesa ? '' : `<p class="contenedor aviso aviso-mesa">${ICONOS.campana}<span>Estás viendo la carta. <b>Para pedir, escanea el QR de tu mesa.</b></span></p>`}
       ${S.categorias.filter((c) => c.id === S.cat).map((c) => {
         // Solo se ve la categoría elegida, como una página del álbum a la vez

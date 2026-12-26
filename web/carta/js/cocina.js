@@ -183,11 +183,11 @@ function comanda(p, et, nueva) {
     </div>
     <span class="sello-etapa">${et.sello}</span>
     ${p.nota ? `<p class="nota-pedido">${ICONOS.alerta}<span>${esc(p.nota)}</span></p>` : ''}
-    <ul class="items-ticket">${items.map((i) => `<li class="${TACHADOS.has(i.id) ? 'hecho' : ''}" data-tachar="${i.id}" role="button" tabindex="0" aria-pressed="${TACHADOS.has(i.id)}" title="Toca para tachar cuando esté hecho"><span class="cant">${i.cantidad}</span><span class="nombre">${esc(i.nombre_plato.replace(/ \(grande\)$/, ''))}${grande(i.nombre_plato) ? ' <em>GRANDE</em>' : ''}</span>
-      ${i.nota ? `<span class="nota">${esc(i.nota)}</span>` : ''}</li>`).join('')}</ul>
+    <div class="items-ticket" role="group" aria-label="Productos del pedido">${items.map((i) => `<div class="it ${TACHADOS.has(i.id) ? 'hecho' : ''}" data-tachar="${i.id}" role="button" tabindex="0" aria-pressed="${TACHADOS.has(i.id)}" title="Toca para tachar cuando esté hecho"><span class="cant">${i.cantidad}</span><span class="nombre">${esc(i.nombre_plato.replace(/ \(grande\)$/, ''))}${grande(i.nombre_plato) ? ' <em>GRANDE</em>' : ''}</span>
+      ${i.nota ? `<span class="nota">${esc(i.nota)}</span>` : ''}</div>`).join('')}</div>
     <div class="acciones-ticket">
       <button class="btn btn-grande ${et.clase}" data-mover="${p.id}" data-a="${et.sig}">${et.boton}</button>
-      ${et.ant ? `<button class="deshacer" data-mover="${p.id}" data-a="${et.ant}" aria-label="Devolver a ${ETAPAS.find((x) => x.id === et.ant).titulo}">${ICONOS.atras}Volver atrás</button>` : ''}
+      ${et.ant ? `<button class="deshacer" data-mover="${p.id}" data-a="${et.ant}" aria-label="Volver atrás, a ${ETAPAS.find((x) => x.id === et.ant).titulo}">${ICONOS.atras}Volver atrás</button>` : ''}
     </div>
   </article>`;
 }

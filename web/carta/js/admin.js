@@ -157,7 +157,7 @@ function pintar() {
       <header class="barra-sup sec-${A.seccion}">
         <span class="marca-logo solo-movil" aria-hidden="true">${L.logo_url ? `<img src="${esc(L.logo_url)}" alt="">` : ICONOS.pizza}</span>
         <b class="ops-nombre solo-movil">${esc(L.nombre)}</b>
-        <div class="nav-donde solo-compu"><small>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[3] === 'config' ? 'Configurar' : 'Servicio')}</small><b>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[1] || '')}</b></div>
+        <div class="nav-donde solo-compu"><small>${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[3] === 'config' ? 'Configurar' : 'Servicio')}</small><h1 class="nav-titulo">${esc(SECCIONES.find((x) => x[0] === A.seccion)?.[1] || '')}</h1></div>
         <div class="nav-extra solo-compu" id="nav-extra"></div>
         <a class="btn btn-borde btn-chico solo-compu" href="${urlCarta()}" target="_blank" rel="noopener">${ICONOS.menu}Ver la carta</a>
         <a class="btn btn-borde btn-chico nav-btn-cocina" href="${conDemo('cocina.html')}" target="_blank" rel="noopener">${ICONOS.fuego}Cocina</a>
@@ -275,7 +275,7 @@ function resumen() {
             const lla = A.llamadas.filter((l) => l.mesa_id === m.id);
             const demora = ped.some((p) => ['nuevo', 'preparando'].includes(p.estado) && Date.now() - new Date(p.created_at) > 15 * 60000);
             const [txt, cl] = lla.some((l) => l.tipo === 'cuenta') ? ['Cuenta', 'cuenta'] : lla.length ? ['Mozo', 'mozo'] : demora ? ['Demora', 'tarde'] : ped.length ? [soles(ped.reduce((a, p) => a + Number(p.total), 0)), 'ocupada'] : ['Libre', 'libre'];
-            return `<button type="button" class="plato-mesa ${cl}" ${ped.length ? `data-acc="irCaja" data-id="${m.id}"` : 'data-sec="sala"'} aria-label="Mesa ${m.numero}: ${txt}"><b>${m.numero}</b><span>${txt}</span></button>`;
+            return `<button type="button" class="plato-mesa ${cl}" ${ped.length ? `data-acc="irCaja" data-id="${m.id}"` : 'data-sec="sala"'} ><span class="oculto-visual">Mesa </span><b>${m.numero}</b><span>${txt}</span></button>`;
           }).join('')}</div>
           <p class="leyenda"><span class="ley libre">Libre</span><span class="ley ocupada">Ocupada</span><span class="ley mozo">Llama</span><span class="ley cuenta">Pide cuenta</span><span class="ley tarde">Demora</span></p>`
           : '<p class="vacio chico">Crea tus mesas en "Mesas y QR".</p>'}
@@ -320,7 +320,9 @@ function sala() {
       ${mozo && !cuenta ? `<p class="pequeno">Desde las ${hora(mozo.created_at)}</p>` : ''}
       <div class="acciones">
         ${lla.length ? `<button class="btn btn-chico btn-borde" data-acc="atender" data-id="${m.id}">Ya fui</button>` : ''}
-        ${ped.length ? `<button class="btn btn-chico btn-cobrar" data-acc="irCaja" data-id="${m.id}">Cobrar</button>` : ''}
+        ${ped.length ? (ped.some((p) => ['nuevo', 'preparando'].includes(p.estado))
+          ? `<button class="btn btn-chico btn-borde" data-acc="irCaja" data-id="${m.id}">Ver cuenta</button>`
+          : `<button class="btn btn-chico btn-cobrar" data-acc="irCaja" data-id="${m.id}">Cobrar</button>`) : ''}
       </div></div>`;
   }).join('');
   return `<div class="cab"><h1>Sala</h1><span class="pequeno texto-gris">Se actualiza solo. Suena cuando una mesa te llama.</span></div>
@@ -378,7 +380,7 @@ function caja() {
     }).join('')}</div>` : '<p class="vacio">No hay mesas por cobrar.</p>'}
     <h2 class="sub">Movimientos de hoy</h2>
     ${A.pedidos.length ? `<div class="tabla-wrap"><table>
-      <thead><tr><th>Hora</th><th>Mesa</th><th>Pedido</th><th>Total</th><th>Estado</th><th>Pago</th><th></th></tr></thead>
+      <thead><tr><th>Hora</th><th>Mesa</th><th>Pedido</th><th>Total</th><th>Estado</th><th>Pago</th><th><span class="oculto-visual">Acciones</span></th></tr></thead>
       <tbody>${A.pedidos.map((p) => {
         const [et, cl] = ETIQUETA_ESTADO[p.estado];
         return `<tr><td>${hora(p.created_at)}</td><td><b>${p.mesas?.numero ?? '—'}</b></td>
@@ -399,7 +401,7 @@ function platos() {
         <button type="button" data-cat="" class="${!A.filtroCat ? 'activo' : ''}">Todas <i>${A.platos.length}</i></button>
         ${A.categorias.map((c) => `<button type="button" data-cat="${esc(c.nombre)}" class="${A.filtroCat === c.nombre ? 'activo' : ''}">${esc(c.nombre)} <i>${A.platos.filter((x) => x.categoria_id === c.id).length}</i></button>`).join('')}
       </div><table id="tabla-platos">
-      <thead><tr><th class="c-foto">Foto</th><th>Producto</th><th class="c-cat">Categoría</th><th class="c-precio">Precio</th><th>¿Hay?</th><th></th></tr></thead>
+      <thead><tr><th class="c-foto">Foto</th><th>Producto</th><th class="c-cat">Categoría</th><th class="c-precio">Precio</th><th>¿Hay?</th><th><span class="oculto-visual">Acciones</span></th></tr></thead>
       <tbody>${A.platos.map((p) => `<tr class="fila-plato ${p.disponible ? '' : 'agotado'}">
         <td class="c-foto"><div class="miniatura">${dibujoPlato(p, A.categorias)}</div></td>
         <td class="c-nombre" data-order="${esc(p.nombre)}"><b>${esc(p.nombre)}</b><div class="pequeno texto-gris">${esc(nombreCat(p.categoria_id))} · ${soles(p.precio)}${p.precio_grande ? ` / grande ${soles(p.precio_grande)}` : ''}</div></td>
@@ -529,12 +531,12 @@ function categorias() {
       <label class="campo" style="flex:1 1 200px">Nueva categoría<input name="nombre" required maxlength="40" placeholder="Ej: Postres"></label>
       <button class="btn btn-primario">Agregar</button></form>
     ${A.categorias.length ? `<div class="tabla-wrap"><table class="tabla-cats">
-      <thead><tr><th>Orden</th><th>Nombre</th><th>Productos</th><th></th></tr></thead>
+      <thead><tr><th>Orden</th><th>Nombre</th><th>Productos</th><th><span class="oculto-visual">Acciones</span></th></tr></thead>
       <tbody>${A.categorias.map((c, k) => `<tr>
         <td style="width:110px"><span class="mover">
           <button type="button" class="btn-icono" data-acc="moverCat" data-id="${c.id}" data-dir="-1" aria-label="Subir ${esc(c.nombre)}" ${k === 0 ? 'disabled' : ''}>${ICONOS.atras}</button>
           <button type="button" class="btn-icono abajo" data-acc="moverCat" data-id="${c.id}" data-dir="1" aria-label="Bajar ${esc(c.nombre)}" ${k === A.categorias.length - 1 ? 'disabled' : ''}>${ICONOS.atras}</button></span></td>
-        <td><input value="${esc(c.nombre)}" data-nombrecat="${c.id}" maxlength="40" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--linea);background:var(--superficie-2);color:inherit"></td>
+        <td><input value="${esc(c.nombre)}" data-nombrecat="${c.id}" maxlength="40" aria-label="Nombre de la categoría" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--linea);background:var(--superficie-2);color:inherit"></td>
         <td class="c-cuenta">${cuenta(c.id)}<span class="solo-cel"> ${cuenta(c.id) === 1 ? 'producto' : 'productos'}</span></td>
         <td class="c-borrar"><button class="btn btn-peligro btn-chico" data-acc="borrarCat" data-id="${c.id}">Borrar</button></td></tr>`).join('')}
       </tbody></table></div><p class="pequeno texto-gris">Usa las flechas para cambiar el orden en la carta. El nombre se guarda solo al salir del campo.</p>` : '<p class="vacio">Aún no tienes categorías.</p>'}`;
