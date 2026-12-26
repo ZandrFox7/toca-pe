@@ -19,6 +19,7 @@ exigirLogin(app, 'Panel del dueño', async (usuario) => {
   if (!locales.length) return pantallaSinLocal();
   A.local = locales[0];
   await cargarTodo();
+  A.llamadas.forEach((l) => _avisadas.set(l.id, l.created_at));
   pintar();
   escucharCambios();
   setInterval(() => { if (['resumen', 'sala', 'cocina'].includes(A.seccion)) refrescarVivo(); }, 30000);
@@ -73,7 +74,9 @@ async function cargarPedidosHoy() {
       .eq('local_id', A.local.id).gte('created_at', hoy.toISOString())
       .order('created_at', { ascending: false }),
     db.from('llamadas').select('id, mesa_id, tipo, metodo_pago, atendida, created_at')
-      .eq('local_id', A.local.id).eq('atendida', false).order('created_at', { ascending: true })
+      // Una llamada sin atender de hace más de 12 horas ya no es de este turno: no se muestra
+      .eq('local_id', A.local.id).eq('atendida', false).gte('created_at', new Date(Date.now() - 12 * 3600e3).toISOString())
+      .order('created_at', { ascending: true })
   ]);
   // Pedidos de antes de medianoche que siguen abiertos (no se pierden al cambiar el día)
   const abiertos = await db.from('pedidos')
@@ -92,7 +95,7 @@ function escucharCambios() {
   const alCambiar = (sonar) => () => {
     _sonarPendiente = _sonarPendiente || sonar;
     clearTimeout(_vivo);
-    _vivo = setTimeout(() => { const s = _sonarPendiente; _sonarPendiente = false; refrescarVivo(s); }, 300);
+    _vivo = setTimeout(() => { _sonarPendiente = false; refrescarVivo(); }, 300);
   };
   db.channel('panel-' + A.local.id)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos', filter: `local_id=eq.${A.local.id}` }, alCambiar(false))
@@ -100,11 +103,12 @@ function escucharCambios() {
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'llamadas', filter: `local_id=eq.${A.local.id}` }, alCambiar(false))
     .subscribe();
 }
-async function refrescarVivo(sonar) {
-  const conocidas = new Set(A.llamadas.map((l) => l.id));
+// Llamadas ya avisadas (id → hora). Si la mesa vuelve a llamar ("Avisar otra vez"), la hora cambia y suena de nuevo
+const _avisadas = new Map();
+async function refrescarVivo() {
   await cargarPedidosHoy();
-  // Solo avisa de llamadas que no estaban antes (no repite una vieja)
-  const nuevas = sonar ? A.llamadas.filter((l) => !conocidas.has(l.id)) : [];
+  const nuevas = A.llamadas.filter((l) => _avisadas.get(l.id) !== l.created_at);
+  A.llamadas.forEach((l) => _avisadas.set(l.id, l.created_at));
   if (nuevas.length && A.sonido) pitido();
   nuevas.forEach(avisoLlamada);
   if (['resumen', 'sala', 'cocina', 'caja'].includes(A.seccion) && !modalRaiz.innerHTML) pintar();
@@ -286,7 +290,7 @@ function resumen() {
     ${pasosFaltan() ? `<details class="pendiente-config"><summary>Te ${pasosFaltan() === 1 ? 'falta 1 paso' : `faltan ${pasosFaltan()} pasos`} para dejar tu carta lista</summary>
     <div class="tareas">
       ${paso(A.categorias.length > 0, 'Crea tus categorías', 'Ej: Pizzas, Bebidas.', 'categorias')}
-      ${paso(A.platos.length > 0, 'Sube tu carta con precios', `${A.platos.length} productos cargados.`, 'platos')}
+      ${paso(A.platos.length > 0, 'Sube tu carta con precios', `${A.platos.length === 1 ? '1 producto cargado' : A.platos.length + ' productos cargados'}.`, 'platos')}
       ${paso(A.mesas.length > 0, 'Crea tus mesas e imprime los QR', `${A.mesas.length} mesas.`, 'mesas')}
       ${paso(!!A.local.qr_yape_url, 'Sube tu QR de Yape o Plin', 'Para que te paguen desde la mesa.', 'local')}
       ${paso(!!A.local.link_resena_google, 'Pega tu link de reseñas de Google', 'Para pedir reseñas a clientes felices.', 'local')}
@@ -682,7 +686,7 @@ const acciones = {
     const metodo = b.dataset.m;
     const ped = activos().filter((p) => p.mesa_id === mesaId);
     const enCocina = ped.filter((p) => ['nuevo', 'preparando'].includes(p.estado));
-    if (enCocina.length) return toast(`La mesa ${numMesa(mesaId)} tiene ${enCocina.length} pedido(s) en cocina. Cobra cuando estén listos, o anúlalos en Movimientos.`, 5000);
+    if (enCocina.length) return toast(`La mesa ${numMesa(mesaId)} tiene ${enCocina.length === 1 ? '1 pedido' : enCocina.length + ' pedidos'} en cocina. Cobra cuando estén listos, o anúlalos en Movimientos.`, 5000);
     const t = ped.reduce((a, p) => a + Number(p.total), 0);
     confirmar(`¿Cobrar ${soles(t)} a la mesa ${numMesa(mesaId)}?`, `Se marca como pagado con ${METODOS[metodo]} y la mesa queda libre.`, 'Sí, cobrar', async () => {
       const antes = ped.map((p) => [p.id, p.estado]);
@@ -731,7 +735,7 @@ const acciones = {
   borrarCat: (id) => {
     const c = A.categorias.find((x) => x.id === id);
     const n = A.platos.filter((p) => p.categoria_id === id).length;
-    if (n) return toast(`"${c.nombre}" tiene ${n} producto(s). Muévelos a otra categoría o bórralos primero.`, 4500);
+    if (n) return toast(`"${c.nombre}" tiene ${n === 1 ? '1 producto' : n + ' productos'}. Muévelos a otra categoría o bórralos primero.`, 4500);
     confirmar(`¿Borrar la categoría "${c.nombre}"?`, 'No tiene productos. Deja de salir en la carta.', 'Sí, borrar', async () => {
       const { data, error } = await db.from('categorias').delete().eq('id', id).select('id');
       if (error) return toast(mensajeError(error));

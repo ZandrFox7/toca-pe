@@ -577,3 +577,4 @@ body.dueno :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px
 .dueno table.dataTable > tbody > tr > td { border-top: 1px solid var(--linea) !important; }
 .dueno table.dataTable > tbody > tr:first-child > td { border-top: 0 !important; }
 @media (min-width: 960px) { .dueno .barra-sup.sec-cocina .nav-btn-cocina { display: none; } }
+.dueno [data-nombrecat] { min-height: 44px; }
