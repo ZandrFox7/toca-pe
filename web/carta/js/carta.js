@@ -123,6 +123,8 @@ async function cargarCarta() {
   S.cat = S.categorias[0]?.id || null;
 
   recuperar();
+  // La carta se muestra apenas llegan los platos; el estado de los pedidos se completa enseguida
+  render();
   await refrescarPedidos();
   render();
   // Revisa el estado del pedido cada 5 segundos (el cliente no tiene cuenta, por eso no usa "tiempo real")
@@ -137,10 +139,15 @@ async function cargarCarta() {
 }
 
 async function refrescarPedidos() {
-  for (const id of S.pedidos) {
+  // Todas las consultas van juntas (no una tras otra) para que el estado llegue rápido
+  const [respuestas] = await Promise.all([
+    Promise.all(S.pedidos.map((id) => db.rpc('ver_pedido', { p_pedido_id: id }))),
+    refrescarCuentaMesa()
+  ]);
+  S.pedidos.forEach((id, k) => {
     const antes = S.datosPedidos[id]?.estado;
-    const { data, error } = await db.rpc('ver_pedido', { p_pedido_id: id });
-    if (error) continue; // sin internet: se mantiene lo último que sabíamos
+    const { data, error } = respuestas[k];
+    if (error) return; // sin internet: se mantiene lo último que sabíamos
     if (data) {
       S.datosPedidos[id] = data;
       // El local anuló el pedido (no fue el cliente): se le avisa
@@ -149,9 +156,13 @@ async function refrescarPedidos() {
         S.pantalla = 'cancelado';
       }
     } else if (S.datosPedidos[id] === undefined) S.datosPedidos[id] = null;
-  }
+  });
   S.pedidos = S.pedidos.filter((id) => S.datosPedidos[id] !== null);
-  await refrescarCuentaMesa();
+  // El mozo ya cobró todo mientras el cliente esperaba en "Pedir la cuenta": pasa solo al agradecimiento
+  const mios = pedidosActivos();
+  if (S.pantalla === 'pago' && S.avisos.cuenta && mios.length && mios.every((p) => p.estado === 'pagado') && !Number(S.cuentaMesa?.total)) {
+    S.estrellas = 0; S.pantalla = 'resena';
+  }
   guardar();
 }
 
@@ -334,7 +345,7 @@ function pastillaPedido() {
     return `<button class="pastilla pastilla-pedido estado-${E.color || 'ambar'}" data-acc="ir" data-p="pedido"><span class="punto"></span>${E.sello}</button>`;
   }
   if (!n) return '';
-  return `<button class="pastilla pastilla-pedido" data-acc="ir" data-p="carrito" aria-label="Ver mi pedido, ${n} productos">Pedido <i>${n}</i></button>`;
+  return `<button class="pastilla pastilla-pedido" data-acc="ir" data-p="carrito" aria-label="Ver mi pedido, ${n === 1 ? '1 producto' : n + ' productos'}">Pedido <i>${n}</i></button>`;
 }
 
 // Colores de página del álbum: cada categoría tiene el suyo
@@ -588,7 +599,7 @@ function vistaPago() {
     <h1 class="titulo-pagina">Pedir la cuenta</h1>
     <div class="panel centro"><p class="etiqueta-total">Total de la mesa ${S.mesa?.numero ?? ''}</p><p class="pago-total">${soles(total)}</p>
       ${otrosPidieron() ? `<p class="pequeno texto-gris" style="margin-top:6px">Incluye lo que pidieron desde otros celulares de la mesa. Lo tuyo: ${soles(totalMio())}</p>` : ''}
-      ${S.cuentaMesa?.items?.length ? `<details class="detalle-cuenta"><summary>${ICONOS.atras}Ver detalle (${S.cuentaMesa.items.reduce((a, i) => a + i.cantidad, 0)} productos)</summary>
+      ${S.cuentaMesa?.items?.length ? `<details class="detalle-cuenta"><summary>${ICONOS.atras}Ver detalle (${((n) => n === 1 ? '1 producto' : n + ' productos')(S.cuentaMesa.items.reduce((a, i) => a + i.cantidad, 0))})</summary>
         <ul class="lineas">${S.cuentaMesa.items.map((o) => `<li class="renglon simple"><span class="cant">${o.cantidad}</span><span class="r-cuerpo"><span class="nombre">${esc(o.nombre)}</span></span><span class="precio">${soles(o.cantidad * o.precio_unitario)}</span></li>`).join('')}</ul></details>` : ''}
       ${S.cuentaMesa?.en_cocina ? `<p class="aviso" style="margin-top:10px;text-align:left">Todavía hay ${S.cuentaMesa.en_cocina === 1 ? '1 pedido' : S.cuentaMesa.en_cocina + ' pedidos'} en la cocina. Puedes pedir la cuenta igual; se cobra cuando esté todo listo.</p>` : ''}
     </div>
@@ -610,6 +621,7 @@ function vistaResena() {
   const link = S.local.link_resena_google;
   return `<main class="contenedor angosto pagina centro">
     <h1 class="titulo-pagina">¡Gracias! ¿Qué tal estuvo todo?</h1>
+    ${pedidosActivos().length && pedidosActivos().every((p) => p.estado === 'pagado') ? '<p class="texto-gris">Tu cuenta ya quedó pagada.</p>' : ''}
     <div class="estrellas" role="group" aria-label="Calificación">
       ${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-acc="estrella" data-n="${i}" aria-label="${i} de 5 estrellas" aria-pressed="${i <= n}">${ICONOS.estrella(i <= n)}</button>`).join('')}
     </div>

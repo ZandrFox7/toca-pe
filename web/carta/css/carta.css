@@ -643,3 +643,12 @@ body.con-dock #base:has(.barra-abajo) .album > .pagina-album:last-child { paddin
 html, body { overscroll-behavior: none; }
 html:has(body.con-dock), body.con-dock { overflow: hidden; height: 100%; }
 body.con-dock #base { overscroll-behavior: none; }
+
+/* 26-dic: todo lo que se toca mide al menos 44 px (dedo cómodo) sin cambiar el diseño */
+.enlace, .detalle-cuenta summary { min-height: 44px; }
+.marca { min-height: 44px; }
+.cerrar { width: 44px; height: 44px; }
+.renglon .controles .btn-texto { min-height: 44px; }
+.renglon .controles [data-acc="cmas"], .renglon .controles [data-acc="cmenos"] { min-width: 44px; min-height: 44px; }
+/* El aviso aparece justo debajo de la barra del local: no tapa el nombre ni el número de mesa */
+#toast { top: calc(var(--alto-nav, calc(58px + env(safe-area-inset-top))) + 8px); }
